@@ -159,7 +159,7 @@ class Agent
 			}
 
 			$country = $row[5];
-			$region  = explode(',', $row[4]);
+			$region  = $row[4];
 
 			if (!empty($countries) 
 				&& !in_array(mb_strtolower($country), $countries)
@@ -170,14 +170,14 @@ class Agent
 			$this->loadLocation(
 				$this->getNormalizer()->normilize(
 					$country,
-					$regionName = end($region),
+					$region,
 					$cityName   = $row[2] .' '. $row[3]
 				),
 
 				[
 					'CITY_ID'         => $row[0],
 					'CITY_CODE'       => mb_substr($row[1], 2),
-					'ORIG_NAME'       => $origName = implode(', ', [trim($country), trim($regionName), trim($cityName)]),
+					'ORIG_NAME'       => $origName = implode(', ', [trim($country), $region, trim($cityName)]),
 					'ORIG_NAME_LOWER' => mb_strtolower($origName),
 				]
 			);
@@ -254,6 +254,11 @@ class Agent
 	{
 		$fields = array_merge($city, $additFields);
 
+		if (!empty($fields['SUBREGION_NAME'])) {
+			$fields['REGION_NAME'] .= ', '. $fields['SUBREGION_NAME'];
+		}
+		unset($fields['SUBREGION_NAME']);
+
 		$exists = $this->getTable()->findFirst([
 			'select' => 'ID',
 			'where'  => 'CITY_ID = :city_id',
@@ -263,6 +268,8 @@ class Agent
 		]);
 
 		if ($exists) {
+			unset($fields['ORIG_NAME']); unset($fields['ORIG_NAME_LOWER']); unset($fields['REGION_NAME']);
+
 			$result = $this->getTable()->update($exists['ID'], $fields);
 		} else {
 			$result = $this->getTable()->add($fields);

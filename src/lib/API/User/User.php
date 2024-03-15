@@ -41,11 +41,18 @@ class User implements UserInterface
 	 */
 	public static function isActiveAccount(ConfigInterface $config, $account = false)
 	{
+		$testMode       = $config->get('IS_TEST');
+		
 		$accountLang = $account !== false ? $account : $config->get('API_DEF_COUNTRY');
 		$accountLang = $accountLang == 'RU' ? '' : $accountLang;
 
-		$clientNumber   = $config->get(trim('KLIENT_NUMBER_'. $accountLang, '_'));
-		$clientKey      = $config->get(trim('KLIENT_KEY_'. $accountLang, '_'));
+		if ($testMode) {
+			$clientNumber = $config->get(trim('KLIENT_NUMBER_TEST_'. $accountLang, '_'));
+			$clientKey    = $config->get(trim('KLIENT_KEY_TEST_'. $accountLang, '_'));
+		} else {
+			$clientNumber = $config->get(trim('KLIENT_NUMBER_'. $accountLang, '_'));
+			$clientKey    = $config->get(trim('KLIENT_KEY_'. $accountLang, '_'));
+		}
 
 		return $clientNumber && $clientKey;
 	}
@@ -76,9 +83,16 @@ class User implements UserInterface
 		$accountLang = $account !== false ? $account : $config->get('API_DEF_COUNTRY');
         $accountLang = $accountLang == 'RU' ? '' : $accountLang;
         
-		$clientNumber   = $config->get(trim('KLIENT_NUMBER_'. $accountLang, '_'));
-		$clientKey      = $config->get(trim('KLIENT_KEY_'. $accountLang, '_'));
 		$testMode       = $config->get('IS_TEST');
+
+		if ($testMode) {
+			$clientNumber = $config->get(trim('KLIENT_NUMBER_TEST_'. $accountLang, '_'));
+			$clientKey    = $config->get(trim('KLIENT_KEY_TEST_'. $accountLang, '_'));
+		} else {
+			$clientNumber   = $config->get(trim('KLIENT_NUMBER_'. $accountLang, '_'));
+			$clientKey      = $config->get(trim('KLIENT_KEY_'. $accountLang, '_'));
+		}
+
 		$currency       = $config->get(trim('KLIENT_CURRENCY_'. $accountLang, '_'), 'RUB');
 		$alias          = md5($clientNumber . $clientKey . $testMode);
 

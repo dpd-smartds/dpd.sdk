@@ -49,14 +49,26 @@ class Normalizer
      */
     public function normilizeRegion($region, $country)
     {
-        $this->trimAbbr($region, $this->getRegionAbbrList());
+        $data = explode(', ', $region);
+        $subregion = '';
+
+        if ($this->trimAbbr($data[0], $this->getSubregionAbbrList())) {
+            $subregion = $data[0];
+            $region    = $data[1];
+        } elseif ($this->trimAbbr($data[1], $this->getSubregionAbbrList())) {
+            $subregion = $data[1];
+            $region    = $data[0];
+        }
+
+        $this->trimAbbr($region, $this->getRegionAbbrList());        
 
         return [
-            'REGION_NAME' => $region,
             'REGION_CODE' => array_search(
                 mb_strtolower($region, 'UTF-8'),
                 $this->getRegionCodeList($country['COUNTRY_CODE'])
             ),
+            'REGION_NAME'    => trim($region, ' .'),
+            'SUBREGION_NAME' => trim($subregion, ' .'),
         ];
     }
 
@@ -170,6 +182,15 @@ class Normalizer
             'республика',
             'респ',
             'край',
+            'г',
+        ];
+    }
+
+    protected function getSubregionAbbrList()
+    {
+        return [
+            'район',
+            'р-н',
             'г',
         ];
     }

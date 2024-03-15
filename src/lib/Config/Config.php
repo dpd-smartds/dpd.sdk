@@ -25,17 +25,23 @@ class Config implements ConfigInterface
         /** Данные авторизации */
         'KLIENT_NUMBER'      => '',
         'KLIENT_KEY'         => '',
+        'KLIENT_NUMBER_TEST' => '',
+        'KLIENT_KEY_TEST'    => '',
         'KLIENT_CURRENCY'    => '',
 
         /** Данные авторизации при использовании нескольких аккаунтов (Казахстан, опционально) */
-        'KLIENT_NUMBER_KZ'   => '',
-        'KLIENT_KEY_KZ'      => '',
-        'KLIENT_CURRENCY_KZ' => '',
+        'KLIENT_NUMBER_KZ'      => '',
+        'KLIENT_KEY_KZ'         => '',
+        'KLIENT_NUMBER_TEST_KZ' => '',
+        'KLIENT_KEY_TEST_KZ'    => '',
+        'KLIENT_CURRENCY_KZ'    => '',
 
         /** Данные авторизации при использовании нескольких аккаунтов (Беларусь, опционально) */
-        'KLIENT_NUMBER_BY'   => '',
-        'KLIENT_KEY_BY'      => '',
-        'KLIENT_CURRENCY_BY' => '',
+        'KLIENT_NUMBER_BY'      => '',
+        'KLIENT_KEY_BY'         => '',
+        'KLIENT_NUMBER_TEST_BY' => '',
+        'KLIENT_KEY_TEST_BY'    => '',
+        'KLIENT_CURRENCY_BY'    => '',
 
         'CURRENCY' => [
             'RU' => '',
