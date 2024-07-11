@@ -799,6 +799,7 @@ class Order
 			}
 
 			return array_merge(
+				// required
 				[
 					'descript'       => $item['NAME'],
 					'declared_value' => $item['CARGO'],
@@ -806,6 +807,12 @@ class Order
 					'count'          => $item['QUANTITY'],
 				],
 
+				// optional
+				array_filter([
+					'article' => $item['ARTICLE'],
+				]),
+
+				// depend on
 				$useMarking ? [
 					'GTIN'   => $item['GTIN'],
 					'serial' => $item['SERIAL'],

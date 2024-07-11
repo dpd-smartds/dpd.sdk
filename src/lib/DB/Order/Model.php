@@ -346,6 +346,7 @@ class Model extends BaseModel
 				'CARGO'    => $item['PRICE'],
 				'NPP'      => $item['PRICE'],
 				'VAT'      => $item['VAT_RATE'],
+				'ARTICLE'  => $item['ARTICLE'],
 			];
 		}, $this->orderItems), [
 			[
