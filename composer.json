@@ -9,8 +9,8 @@
         "dpd soap"
     ],
     "require": {
-        "php": ">= 5.4",
-        "symfony/cache": "3.4.x-dev"
+        "php": ">=8.2",
+        "symfony/cache": "7.1"
     },
     "autoload": {
         "psr-4": {

@@ -138,7 +138,7 @@ class Normalizer
             $abbr       = trim($abbr);
             $abbrRegexp = '~\b'. preg_quote($abbr) .'\b~sUui';
 
-            if (preg_match($abbrRegexp, $string)) {
+            if (preg_match($abbrRegexp, (string) $string)) {
                 $string = preg_replace($abbrRegexp, '', $string);
 
                 $string = trim($string, ' .');

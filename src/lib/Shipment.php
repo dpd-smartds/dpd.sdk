@@ -33,6 +33,8 @@ class Shipment
 		'PAY_SYSTEM_ID'   => null,
 	);
 
+	protected $currencyConverter;
+
 	/**
 	 * Конструктор класса
 	 * 

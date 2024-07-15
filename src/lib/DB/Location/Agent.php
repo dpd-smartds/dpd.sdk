@@ -121,7 +121,7 @@ class Agent
 	 */
 	public function loadAll($position = 0, $countries = ['RU', 'KZ', 'BY', 'AM', 'KG'])
 	{
-		ini_set('auto_detect_line_endings', true);
+		@ini_set('auto_detect_line_endings', true);
 		
 		$start_time = time();
 		$countries  = array_intersect_key([

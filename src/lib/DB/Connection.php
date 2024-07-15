@@ -10,6 +10,13 @@ use \Ipol\DPD\Config\ConfigInterface;
 class Connection implements ConnectionInterface
 {
     protected static $instance;
+
+    protected $config;
+    protected $dsn;
+    protected $username;
+    protected $password;
+    protected $driver;
+    protected $pdo;
     
     /**
      * @var array
