@@ -53,11 +53,11 @@ class Normalizer
         $subregion = '';
 
         if ($this->trimAbbr($data[0], $this->getSubregionAbbrList())) {
-            $subregion = $data[0];
-            $region    = $data[1];
+            $subregion = $data[0] ?? '';
+            $region    = $data[1] ?? '';
         } elseif ($this->trimAbbr($data[1], $this->getSubregionAbbrList())) {
-            $subregion = $data[1];
-            $region    = $data[0];
+            $subregion = $data[1] ?? '';
+            $region    = $data[0] ?? '';
         }
 
         $this->trimAbbr($region, $this->getRegionAbbrList());        
