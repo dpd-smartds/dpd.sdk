@@ -99,6 +99,7 @@ class Table extends AbstractTable
 			'OGD'                    => null,
 			'DVD'                    => 'N',
 			'VDO'                    => 'N',
+			'OBR'                    => 'N',
 			'POD'                    => null,
 			'PRD'                    => 'N',
 			'TRM'                    => 'N',

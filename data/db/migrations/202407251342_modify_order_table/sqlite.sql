@@ -1,0 +1,1 @@
+ALTER TABLE b_ipol_dpd_order ADD COLUMN OBR char(1) not null default 'N';

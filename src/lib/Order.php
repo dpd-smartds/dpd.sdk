@@ -760,6 +760,10 @@ class Order
 			$ret['VDO'] = array('esCode' => 'ВДО', 'param' => array());
 		}
 
+		if ($this->model->obr == 'Y') {
+			$ret['OBR'] = array('esCode' => 'ОБР', 'param' => array());
+		}
+
 		if ($this->model->ogd != '') {
 			$ret['OGD'] = array('esCode' => 'ОЖД', 'param' => array('name' => 'reason_delay', 'value' => $this->model->ogd));
 		}
@@ -769,7 +773,25 @@ class Order
 		}
 
 		if ($this->model->chst != '') {
-			$ret['CHST'] = array('esCode' => 'ЧСТ', 'param' => array('name' => 'reason_delay', 'value' => $this->model->chst));
+			$ret['CHST'] = array(
+				'esCode' => 'ЧСТ', 
+				'param' => array(
+					array(
+						'name'  => 'delivery_amount',
+						'value' => $this->model->npp != 'Y' ? 0 : $this->model->delivery_amount,
+					),
+
+					array(
+						'name'  => 'goods_return_amount',
+						'value' => $this->model->npp != 'Y' ? 0 : $this->model->goods_return_amount,
+					),
+
+					array(
+						'name'  => 'reason_delay_rps',
+						'value' => $this->model->chst
+					),
+				)
+			);
 		}
 
 		return array_values($ret);
