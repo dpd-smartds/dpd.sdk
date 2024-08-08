@@ -214,7 +214,7 @@ class Soap extends \SoapClient implements ClientInterface
 		return $ret;
 	}
 
-	public function __doRequest($request, $location, $action, $version, $one_way = 0)
+	public function __doRequest($request, $location, $action, $version, $one_way = 0): string
 	{
 		$ret = parent::__doRequest($request, $location, $action, $version, $one_way);
 
