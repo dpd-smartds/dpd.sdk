@@ -104,6 +104,8 @@ class Table extends AbstractTable
 			'PRD'                    => 'N',
 			'TRM'                    => 'N',
 			'CHST'                   => null,
+			'GOODS_RETURN_AMOUNT'    => null,
+			'DELIVERY_AMOUNT'        => null,
 			'LABEL_FILE'             => null,
 			'INVOICE_FILE'           => null,
 			'CURRENCY'               => null,
