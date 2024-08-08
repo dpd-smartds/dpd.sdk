@@ -1,0 +1,1 @@
+ALTER TABLE b_ipol_dpd_location ADD COLUMN SUBREGION_NAME varchar(255) null;

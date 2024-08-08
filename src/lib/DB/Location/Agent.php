@@ -254,11 +254,6 @@ class Agent
 	{
 		$fields = array_merge($city, $additFields);
 
-		if (!empty($fields['SUBREGION_NAME'])) {
-			$fields['REGION_NAME'] .= ', '. $fields['SUBREGION_NAME'];
-		}
-		unset($fields['SUBREGION_NAME']);
-
 		$exists = $this->getTable()->findFirst([
 			'select' => 'ID',
 			'where'  => 'CITY_ID = :city_id',
@@ -268,8 +263,6 @@ class Agent
 		]);
 
 		if ($exists) {
-			unset($fields['ORIG_NAME']); unset($fields['ORIG_NAME_LOWER']); unset($fields['REGION_NAME']);
-
 			$result = $this->getTable()->update($exists['ID'], $fields);
 		} else {
 			$result = $this->getTable()->add($fields);

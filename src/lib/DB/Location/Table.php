@@ -31,6 +31,7 @@ class Table extends AbstractTable
 			'COUNTRY_NAME'    => null,
 			'REGION_CODE'     => null,
 			'REGION_NAME'     => null,
+			'SUBREGION_NAME'  => null,
 			'CITY_ID'         => null,
 			'CITY_CODE'       => null,
 			'CITY_NAME'       => null,
@@ -85,27 +86,26 @@ class Table extends AbstractTable
 	{
 		$city = $this->getNormalizer()->normilize($country, $region, $city);
 
-		if (empty($city['CITY_ABBR'])) {
-			return $this->findFirst([
-				'select' => $select,
-				'where'  => 'COUNTRY_NAME = :country AND REGION_NAME = :region AND CITY_NAME = :city',
-				'bind'   => [
-					'country' => $city['COUNTRY_NAME'],
-					'region'  => $city['REGION_NAME'],
-					'city'    => $city['CITY_NAME'],
-				]
-			]);
-		}
-
-		return $this->findFirst([
+		$params = [
 			'select' => $select,
-			'where'  => 'COUNTRY_NAME = :country AND REGION_NAME = :region AND CITY_NAME = :city AND IS_CITY = :is_city',
+			'where'  => 'COUNTRY_NAME = :country AND REGION_NAME = :region AND CITY_NAME = :city',
 			'bind'   => [
 				'country' => $city['COUNTRY_NAME'],
 				'region'  => $city['REGION_NAME'],
 				'city'    => $city['CITY_NAME'],
-				'is_city' => $city['IS_CITY'],
 			]
-		]);
+		];
+
+		if (!empty($city['CITY_ABBR'])) {
+			$params['where'] .= ' AND IS_CITY = :is_city';
+			$params['bind']['is_city'] = $city['IS_CITY'];
+		}
+
+		if (!empty($city['SUBREGION_NAME'])) {
+			$params['where'] .= ' AND SUBREGION_NAME = :subregion';
+			$params['bind']['subregion'] = $city['SUBREGION_NAME'];
+		}
+
+		return $this->findFirst($params);
 	}
 }

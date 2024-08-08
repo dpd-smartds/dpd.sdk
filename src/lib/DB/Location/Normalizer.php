@@ -52,15 +52,19 @@ class Normalizer
         $data = explode(', ', $region);
         $subregion = '';
 
-        if ($this->trimAbbr($data[0], $this->getSubregionAbbrList())) {
-            $subregion = $data[0] ?? '';
-            $region    = $data[1] ?? '';
-        } elseif ($this->trimAbbr($data[1], $this->getSubregionAbbrList())) {
-            $subregion = $data[1] ?? '';
-            $region    = $data[0] ?? '';
+        if (count($data) > 1) {
+            $region = $this->trimAbbr($data[0], $this->getSubregionAbbrList())
+                ? array_pop($data)
+                : array_shift($data)
+            ;
+
+            $subregion = implode(', ', array_map(function($string) {
+                $this->trimAbbr($string, $this->getSubregionAbbrList());
+                return $string;
+            }, $data));
         }
 
-        $this->trimAbbr($region, $this->getRegionAbbrList());        
+        $this->trimAbbr($region, $this->getRegionAbbrList());
 
         return [
             'REGION_CODE' => array_search(

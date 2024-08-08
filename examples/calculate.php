@@ -6,7 +6,8 @@ $config  = new \Ipol\DPD\Config\Config($options);
 
 $shipment = new \Ipol\DPD\Shipment($config);
 $shipment->setSender('Россия', 'Москва', 'г. Москва');
-$shipment->setReceiver('Россия', 'Москва', 'г. Москва');
+$shipment->setReceiver('Россия', 'г. Егорьевск, Район Егорьевский, обл. Московская', 'д. Демидово');
+// $shipment->setReceiver('Россия', 'обл. Московская', 'д. Демидово');
 
 $shipment->setSelfPickup(false);
 
