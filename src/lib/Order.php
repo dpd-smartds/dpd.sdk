@@ -831,7 +831,7 @@ class Order
 
 				// optional
 				array_filter([
-					'article' => $item['ARTICLE'],
+					'article' => $item['ARTICLE'] ?? '',
 				]),
 
 				// depend on

@@ -73,21 +73,21 @@ class Agent
 		}
 
 		$localPath = $this->getTable()->getConfig()->get('DATA_DIR') .'/cities.csv';
-		$localTime = file_exists($localPath) ? filemtime($localPath) : false;
+		$localTime = \file_exists($localPath) ? filemtime($localPath) : false;
 
 		if ($localTime === false || $localTime < time() - 86400) {
 			try {
-				$ftpConnect = ftp_connect($parts['host'], isset($parts['port']) ? $parts['port'] : 21);
+				$ftpConnect = \ftp_connect($parts['host'], isset($parts['port']) ? $parts['port'] : 21);
 
 				if (!$ftpConnect) {
 					throw new \Exception('Can\'t connect to ftp server');
 				}
 
-				if (!ftp_login($ftpConnect, $parts['user'], $parts['pass'])) {
+				if (!\ftp_login($ftpConnect, $parts['user'], $parts['pass'])) {
 					throw new \Exception('Can\'t login into ftp server');;
 				}
 
-				ftp_pasv($ftpConnect, true);
+				\ftp_pasv($ftpConnect, true);
 
 				$file = fopen($localPath .'.bak', 'w');
 
@@ -95,11 +95,11 @@ class Agent
 					throw new \Exception('Can\'t write local file');
 				}
 
-				if (!ftp_fget($ftpConnect, $file, $parts['path'], FTP_BINARY)) {
+				if (!\ftp_fget($ftpConnect, $file, $parts['path'], FTP_BINARY)) {
 					throw new \Exception('Can\'t write download file');
 				}
 
-				if (!rename($localPath .'.bak', $localPath)) {
+				if (!\rename($localPath .'.bak', $localPath)) {
 					throw new \Exception('Can\'t rename downloaded file');
 				}
 
