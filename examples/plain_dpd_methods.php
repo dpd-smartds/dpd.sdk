@@ -142,8 +142,8 @@ $tariffs = $client->getService('calculator')->getServiceCostInternational([
         'CITY_ID'      => '',
         'CITY_NAME'    => 'Мюнхен',
     ],
-    'SELF_PICKUP'    => 0,    // от двери - 1, от терминала - 0
-    'SELF_DELIVERY'  => 0,    // до двери - 1, до терминала - 0    
+    'SELF_PICKUP'    => 0,    // от двери - 0, от терминала - 1
+    'SELF_DELIVERY'  => 0,    // до двери - 0, до терминала - 1    
     'WEIGHT'         => 0.41,    // вес, кг
     'LENGTH'         => 47,   // длина, см
     'WIDTH'          => 15,   // ширина, см
