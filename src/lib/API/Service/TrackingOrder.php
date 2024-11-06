@@ -9,7 +9,7 @@ use Bitrix\Main\Web\HttpClient;
  */
 class TrackingOrder implements ServiceInterface
 {
-    const API_URL = 'http://mow-mobtr.dpd.ru:9090/ordertracking';
+    const API_URL = 'https://mow-mobtr.dpd.ru/api/v1/ordertracking';
     const TEST_API_URL = 'http://91.209.80.50:9090/ordertracking ';
 
     protected $url = '';
