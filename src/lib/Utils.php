@@ -74,7 +74,7 @@ class Utils
 				$data[$key] = static::convertEncoding($value, $fromEncoding, $toEncoding);
 			}
 		} else {
-			$data = iconv($fromEncoding, $toEncoding, $data);
+			$data = iconv($fromEncoding, $toEncoding, (string) $data);
 		}
 
 		return $data;

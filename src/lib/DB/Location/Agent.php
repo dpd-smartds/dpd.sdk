@@ -234,7 +234,9 @@ class Agent
 						'IS_CASH_PAY'     => 'Y',
 						'ORIG_NAME'       => $origName = implode(', ', [trim($country), trim($region), trim($city)]),
 						'ORIG_NAME_LOWER' => mb_strtolower($origName),
-					]
+					],
+
+					false
 				);
 			}
 		}
@@ -250,7 +252,7 @@ class Agent
 	 * 
 	 * @return bool
 	 */
-	protected function loadLocation($city, $additFields = array())
+	protected function loadLocation($city, $additFields = array(), $needUpdate = true)
 	{
 		$fields = array_merge($city, $additFields);
 
@@ -263,6 +265,17 @@ class Agent
 		]);
 
 		if ($exists) {
+			if (!$needUpdate) {
+				$fields = array_diff_key($fields, [
+					'COUNTRY_NAME'    => false,
+					'REGION_NAME'     => false,
+					'SUBREGION_NAME'  => false,
+					'CITY_NAME'       => false,
+					'ORIG_NAME'       => false,
+					'ORIG_NAME_LOWER' => false,
+				]);
+			}
+
 			$result = $this->getTable()->update($exists['ID'], $fields);
 		} else {
 			$result = $this->getTable()->add($fields);
