@@ -116,10 +116,6 @@ class Agent
 		$started    = false;
 		$start_time = time();
 
-		if ($position[0] == 'RU' && $position[1] == '0') {
-			$this->deleteAll();
-		}
-
 		foreach (['RU', 'KZ', 'BY', 'AM', 'KG'] as $countryCode) {
 			if ($position[0] != $countryCode && $started === false) {
 				continue;
