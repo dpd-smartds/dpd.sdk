@@ -377,6 +377,7 @@ class Calculator
 			'SELF_PICKUP'    => $this->getShipment()->getSelfPickup()   ? 1 : 0,
 			'SELF_DELIVERY'  => $this->getShipment()->getSelfDelivery() ? 1 : 0,
 			'DECLARED_VALUE' => $this->getShipment()->getDeclaredValue() ? round($this->shipment->getPrice(), 2) : 0,
+			'SERVICE_CODE'   => implode(',', array_keys($this->AllowedTariffList())),
 		];
 
 		if ($calcByParcel) {
