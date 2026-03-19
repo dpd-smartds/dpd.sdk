@@ -26,19 +26,17 @@ class Calculator
 	public static function TariffList()
 	{
 		return array(
-			"PCL" => "DPD OPTIMUM",
-			"CUR" => "DPD CLASSIC",
-			"CSM" => "DPD Online Express",
-			"ECN" => "DPD ECONOMY",
-			"ECU" => "DPD ECONOMY CU",
-			"NDY" => "DPD EXPRESS",
-			// "TEN" => "DPD 10:00",
-			// "DPT" => "DPD 13:00",
+			"PCL" => "DPD Оптимум",
+			"CUR" => "DPD Классик",
+			"CSM" => "DPD Онлайн-экспресс",
+			"ECN" => "DPD Эконом",
+			"ECU" => "DPD Эконом ЕАЭС",
+			"NDY" => "DPD Экспресс",
+			"IND" => "DPD Экспресс-13",
 			"BZP" => "DPD 18:00",
-			"MXO" => "MXO DPD STANDARD",
-			"MAX" => "DPD MAX domestic",
-			"PUP" => "DPD SHOP",
-			"DAY" => "DPD Same Day",
+			"MXO" => "DPD Стандарт",
+			"MAX" => "DPD Максимум",
+			"PUP" => "DPD Коробка",
 		);
 	}
 
