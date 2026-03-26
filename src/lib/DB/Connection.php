@@ -9,52 +9,48 @@ use \Ipol\DPD\Config\ConfigInterface;
  */
 class Connection implements ConnectionInterface
 {
-    protected static $instance;
+    protected static ?self $instance = null;
 
-    protected $config;
-    protected $dsn;
-    protected $username;
-    protected $password;
-    protected $driver;
-    protected $pdo;
-    
+    protected ConfigInterface $config;
+    protected string $dsn;
+    protected string $username;
+    protected string $password;
+    protected ?string $driver;
+    protected ?PDO $pdo;
+
     /**
-     * @var array
+     * @var array<string, string>
      */
-    protected static $classmap = array(
+    protected static array $classmap = array(
         'location' => '\\Ipol\\DPD\\DB\\Location\\Table',
 		'terminal' => '\\Ipol\\DPD\\DB\\Terminal\\Table',
 		'order'    => '\\Ipol\\DPD\\DB\\Order\\Table',
     );
 
     /**
-     * @var array
+     * @var array<string, TableInterface>
      */
-    protected $tables = array();
-    
+    protected array $tables = array();
+
     /**
      * Возвращает инстанс подключения
-     * 
-     * @return \Ipol\DPD\DB\ConnectionInterface
+     *
+     * @return static
      */
-    public static function getInstance(ConfigInterface $config)
+    public static function getInstance(ConfigInterface $config): static
     {
         return self::$instance = self::$instance ?: new static($config);
     }
 
     /**
      * Конструктор класса
-     * 
-     * @param   string  $dsn        The DSN string
-     * @param   string  $username   (optional) Username
-     * @param   string  $password   (optional) Password
-     * @param   string  $driver     (optional) Driver's name
-     * @param   PDO     $pdo        (optional) PDO object
+     *
+     * @param ConfigInterface $config
      */
     public function __construct(ConfigInterface $config)
     {
         $dbConfig = $config->get('DB');
-        
+
         $this->config   = $config;
         $this->dsn      = $dbConfig['DSN'];
         $this->username = $dbConfig['USERNAME'];
@@ -69,30 +65,30 @@ class Connection implements ConnectionInterface
 
     /**
      * Возвращает конфиг
-     * 
+     *
      * @return \Ipol\DPD\Config\ConfigInterface
      */
-    public function getConfig()
+    public function getConfig(): ConfigInterface
     {
         return $this->config;
     }
-    
+
     /**
      * Returns the DSN associated with this connection
      *
-     * @return  string
+     * @return string
      */
-    public function getDSN()
+    public function getDSN(): string
     {
         return $this->dsn;
     }
-    
+
     /**
      * Returns the driver's name
      *
-     * @return  string
+     * @return string
      */
-    public function getDriver()
+    public function getDriver(): string
     {
         if ($this->driver === null) {
             $this->driver = $this->getPDO()->getAttribute(PDO::ATTR_DRIVER_NAME);
@@ -105,7 +101,7 @@ class Connection implements ConnectionInterface
      *
      * @return \PDO
      */
-    public function getPDO()
+    public function getPDO(): PDO
     {
         if (is_null($this->pdo)) {
             $this->pdo = new PDO($this->dsn, $this->username, $this->password);
@@ -118,12 +114,12 @@ class Connection implements ConnectionInterface
 
     /**
      * Возвращает маппер для таблицы
-     * 
+     *
      * @param string $tableName имя маппера/таблицы
-     * 
+     *
      * @return \Ipol\DPD\DB\TableInterface
      */
-    public function getTable($tableName)
+    public function getTable(string $tableName): TableInterface
     {
         if (isset(static::$classmap[$tableName])) {
             if (!isset($this->tables[$tableName])) {
@@ -137,7 +133,7 @@ class Connection implements ConnectionInterface
 		throw new \Exception("Data mapper for {$tableName} not found");
     }
 
-    protected function init()
+    protected function init(): void
     {
         if (strtoupper($this->getDriver()) == 'MYSQL') {
             $this->getPDO()->query('SET NAMES UTF8');

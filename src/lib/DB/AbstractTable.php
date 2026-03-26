@@ -1,17 +1,19 @@
 <?php
 namespace Ipol\DPD\DB;
 
+use \Ipol\DPD\Config\ConfigInterface;
+
 /**
  * Абстрактный класс реализующий взаимодействие с одной таблицей
  */
 abstract class AbstractTable implements TableInterface
 {
-    protected $connection;
+    protected ConnectionInterface $connection;
 
     /**
      * Конструктор класса
-     * 
-     * @param \Ipol\DPD\DB\ConnectionInterface
+     *
+     * @param \Ipol\DPD\DB\ConnectionInterface $connection
      */
     public function __construct(ConnectionInterface $connection)
     {
@@ -20,50 +22,52 @@ abstract class AbstractTable implements TableInterface
 
     /**
      * Возвращает соединение с БД
-     * 
+     *
      * @return \Ipol\DPD\DB\ConnectionInterface
      */
-    public function getConnection() 
+    public function getConnection(): ConnectionInterface
     {
         return $this->connection;
     }
 
     /**
      * Возвращает конфиг
-     * 
+     *
      * @return \Ipol\DPD\Config\ConfigInterface
      */
-    public function getConfig()
+    public function getConfig(): ConfigInterface
     {
         return $this->getConnection()->getConfig();
     }
 
     /**
      * Возвращает инстанс PDO
-     * 
+     *
      * @return \PDO
      */
-    public function getPDO()
+    public function getPDO(): \PDO
     {
         return $this->getConnection()->getPDO();
     }
 
     /**
      * Возвращает имя класса модели
-     * 
-     * @return array
+     *
+     * @return string
      */
-    public function getModelClass()
+    public function getModelClass(): string
     {
         return \Ipol\DPD\DB\Model::class;
     }
 
     /**
      * Возвращает инстанс модели ассоциированной с таблицой
-     * 
+     *
+     * @param mixed $id
+     *
      * @return \Ipol\DPD\DB\Model
      */
-    public function makeModel($id = false)
+    public function makeModel(mixed $id = false): Model
     {
         $classname = $this->getModelClass();
 
@@ -73,11 +77,11 @@ abstract class AbstractTable implements TableInterface
     /**
      * Возвращает список моделей отобранных по условию
      *
-     * @param array $parms
-     * 
-     * @return array
+     * @param string|array $parms
+     *
+     * @return Model[]
      */
-    public function findModels($parms)
+    public function findModels(string|array $parms): array
     {
         $items = $this->find($parms);
         $ret = [];
@@ -91,10 +95,10 @@ abstract class AbstractTable implements TableInterface
 
     /**
      * Создание таблицы при необходимости
-     * 
+     *
      * @return void
      */
-    public function checkTableSchema()
+    public function checkTableSchema(): void
 	{
         $sqlPath = sprintf('%s/db/install/%s/%s.sql',
             $this->getConfig()->get('DATA_DIR'),
@@ -108,23 +112,21 @@ abstract class AbstractTable implements TableInterface
         }
 	}
 
-	
-
     /**
      * Добавление записи
-     * 
+     *
      * @param array $values
-     * 
-     * @return bool
+     *
+     * @return int|false
      */
-    public function add($values)
+    public function add(array $values): int|false
     {
         $fields       = array_keys($values);
         $values       = $this->prepareParms($values);
         $placeholders = array_keys($values);
-        
+
         $sql = 'INSERT INTO '
-            . $this->getTableName() 
+            . $this->getTableName()
             . ' ('. implode(',', $fields) .') VALUES ('
             . implode(',', $placeholders) .')'
         ;
@@ -132,24 +134,24 @@ abstract class AbstractTable implements TableInterface
         return $this->getPDO()
                     ->prepare($sql)
                     ->execute($values)
-                ? $this->getPDO()->lastInsertId()
+                ? (int) $this->getPDO()->lastInsertId()
                 : false;
     }
 
     /**
      * Обновление записи
-     * 
+     *
      * @param int   $id
      * @param array $values
-     * 
+     *
      * @return bool
      */
-    public function update($id, $values)
+    public function update(int $id, array $values): bool
     {
         $fields       = array_keys($values);
         $values       = $this->prepareParms($values);
         $placeholders = array_keys($values);
-        
+
         $sql = 'UPDATE '. $this->getTableName() .' SET ';
         foreach ($fields as $i => $field) {
             $sql .= $field .'='. $placeholders[$i] .',';
@@ -159,19 +161,19 @@ abstract class AbstractTable implements TableInterface
         return $this->getPDO()
                     ->prepare($sql)
                     ->execute(array_merge(
-                        $values, 
+                        $values,
                         [':id_where' => $id]
                     ));
     }
 
     /**
      * Удаление записи
-     * 
+     *
      * @param int $id
-     * 
+     *
      * @return bool
      */
-    public function delete($id)
+    public function delete(int $id): bool
     {
         $sql = 'DELETE FROM '. $this->getTableName() .' WHERE id = :id';
 
@@ -179,10 +181,10 @@ abstract class AbstractTable implements TableInterface
                     ->prepare($sql)
                     ->execute([':id' => $id]);
     }
-    
+
     /**
      * Выборка записей
-     * 
+     *
      * $parms = "id = 1" or
      * $parms = [
      *  'select' => '*',
@@ -191,12 +193,12 @@ abstract class AbstractTable implements TableInterface
      *  'limit'  => '0,1',
      *  'bind'   => [':id' => 1]
      * ]
-     * 
+     *
      * @param string|array $parms
-     * 
-     * @return \PDOStatement
+     *
+     * @return \PDOStatement|false
      */
-    public function find($parms = [])
+    public function find(string|array $parms = []): \PDOStatement|false
     {
         $parms = is_array($parms)
             ? $parms
@@ -204,7 +206,7 @@ abstract class AbstractTable implements TableInterface
                 'where' => $parms,
             ]
         ;
-        
+
         $sql = sprintf('SELECT %s FROM %s %s %s %s',
             isset($parms['select'])     ? $parms['select'] : implode(',', array_keys($this->getFields())),
             $this->getTableName(),
@@ -215,18 +217,18 @@ abstract class AbstractTable implements TableInterface
 
         $query  = $this->getPDO()->prepare($sql);
         $result = isset($parms['bind']) ? $query->execute($parms['bind']) : $query->execute();
-        
+
         return $result ? $query : false;
     }
 
     /**
      * Выборка одной записи, псевдномим над find limit 0,1
-     * 
+     *
      * @param int|string|array $parms
-     * 
-     * @return array
+     *
+     * @return array|false
      */
-    public function findFirst($parms = [])
+    public function findFirst(int|string|array $parms = []): array|false
     {
         if (is_numeric($parms)) {
             $parms = ['where' => 'id = :id', 'bind' => ['id' => $parms]];
@@ -241,12 +243,12 @@ abstract class AbstractTable implements TableInterface
 
     /**
      * Составляет массив bind-values для передачи в PDO
-     * 
+     *
      * @param array $parms
-     * 
+     *
      * @return array
      */
-    protected function prepareParms($parms)
+    protected function prepareParms(array $parms): array
     {
         $ret = array();
         foreach ($parms as $k => $v) {

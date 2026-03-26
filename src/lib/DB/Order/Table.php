@@ -2,6 +2,7 @@
 namespace Ipol\DPD\DB\Order;
 
 use Ipol\DPD\DB\AbstractTable;
+use Ipol\DPD\DB\Model as BaseModel;
 
 /**
  * Класс для работы с таблицей заказов
@@ -10,30 +11,30 @@ class Table extends AbstractTable
 {
 	/**
 	 * Возвращает имя таблицы
-	 * 
+	 *
 	 * @return string
 	 */
-	public function getTableName()
+	public function getTableName(): string
 	{
 		return 'b_ipol_dpd_order';
 	}
 
 	/**
 	 * Возвращает название класса модели
-	 * 
+	 *
 	 * @return string
 	 */
-	public function getModelClass()
+	public function getModelClass(): string
 	{
 		return \Ipol\DPD\DB\Order\Model::class;
 	}
-	
+
 	/**
 	 * Возвращает список полей и их значения по умолчанию
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getFields()
+	public function getFields(): array
     {
 		return [
 			'ID'                     => null,
@@ -112,14 +113,12 @@ class Table extends AbstractTable
 			'PERSONE_TYPE_ID'        => null,
 			'PAY_SYSTEM_ID'          => null,
 			'ORDER_ITEMS'            => null,
-			'PAY_SYSTEM_ID'          => null,
-			'PERSONE_TYPE_ID'        => null,
 			'PAYMENT_TYPE'           => null,
 			'SENDER_EMAIL'           => '',
 			'RECEIVER_EMAIL'         => '',
 			'SENDER_NEED_PASS'       => 'N',
 			'RECEIVER_NEED_PASS'     => 'N',
-			
+
 			'UNIT_LOADS'             => null,
 			'USE_CARGO_VALUE'        => 'N',
 			'USE_MARKING'            => 'N',
@@ -128,13 +127,13 @@ class Table extends AbstractTable
 
 	/**
 	 * Возвращает модель по ID
-	 * 
-	 * @param integer $orderId
-	 * @param bool    $autoCreate создавать пустую модель, если не найдена
-	 * 
-	 * @return \Ipol\DPD\DB\Order\Model
+	 *
+	 * @param mixed $orderId
+	 * @param bool  $autoCreate создавать пустую модель, если не найдена
+	 *
+	 * @return \Ipol\DPD\DB\Order\Model|false
 	 */
-	public function getByOrderId($orderId, $autoCreate = false)
+	public function getByOrderId(mixed $orderId, bool $autoCreate = false): Model|false
 	{
 		$item = $this->findFirst([
 			'where' => 'ORDER_ID = :order_id',
@@ -142,13 +141,13 @@ class Table extends AbstractTable
 				':order_id' => $orderId
 			],
 		]);
-		
+
 		if ($item) {
 			return $this->makeModel($item);
 		} elseif (!$autoCreate) {
 			return false;
 		}
-		
+
 		return $this->makeModel();
 	}
 }

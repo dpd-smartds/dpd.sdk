@@ -4,17 +4,14 @@ namespace Ipol\DPD;
 class Dictionary
 	implements \ArrayAccess, \Iterator, \Countable
 {
-	/**
-	 * @var array
-	 */
-	protected $values = array();
+	protected array $values = array();
 
 	/**
 	 * Creates object.
 	 *
-	 * @param array $values
+	 * @param array|null $values
 	 */
-	public function __construct(array $values = null)
+	public function __construct(?array $values = null)
 	{
 		if($values !== null)
 		{
@@ -26,9 +23,9 @@ class Dictionary
 	 * Returns any variable by its name. Null if variable is not set.
 	 *
 	 * @param string $name
-	 * @return string | null
+	 * @return mixed
 	 */
-	public function get($name)
+	public function get(string $name): mixed
 	{
 		// this condition a bit faster
 		// it is possible to omit array_key_exists here, but for uniformity...
@@ -40,12 +37,12 @@ class Dictionary
 		return null;
 	}
 
-	public function set(array $values)
+	public function set(array $values): void
 	{
 		$this->values = $values;
 	}
 
-	public function clear()
+	public function clear(): void
 	{
 		$this->values = array();
 	}
@@ -53,7 +50,7 @@ class Dictionary
 	/**
 	 * Return the current element
 	 */
-	public function current()
+	public function current(): mixed
 	{
 		return current($this->values);
 	}
@@ -61,15 +58,15 @@ class Dictionary
 	/**
 	 * Move forward to next element
 	 */
-	public function next()
+	public function next(): void
 	{
-		return next($this->values);
+		next($this->values);
 	}
 
 	/**
 	 * Return the key of the current element
 	 */
-	public function key()
+	public function key(): mixed
 	{
 		return key($this->values);
 	}
@@ -77,7 +74,7 @@ class Dictionary
 	/**
 	 * Checks if current position is valid
 	 */
-	public function valid()
+	public function valid(): bool
 	{
 		return ($this->key() !== null);
 	}
@@ -85,15 +82,15 @@ class Dictionary
 	/**
 	 * Rewind the Iterator to the first element
 	 */
-	public function rewind()
+	public function rewind(): void
 	{
-		return reset($this->values);
+		reset($this->values);
 	}
 
 	/**
 	 * Whether a offset exists
 	 */
-	public function offsetExists($offset)
+	public function offsetExists(mixed $offset): bool
 	{
 		return isset($this->values[$offset]) || array_key_exists($offset, $this->values);
 	}
@@ -101,7 +98,7 @@ class Dictionary
 	/**
 	 * Offset to retrieve
 	 */
-	public function offsetGet($offset)
+	public function offsetGet(mixed $offset): mixed
 	{
 		if (isset($this->values[$offset]) || array_key_exists($offset, $this->values))
 		{
@@ -114,7 +111,7 @@ class Dictionary
 	/**
 	 * Offset to set
 	 */
-	public function offsetSet($offset, $value)
+	public function offsetSet(mixed $offset, mixed $value): void
 	{
 		if($offset === null)
 		{
@@ -129,7 +126,7 @@ class Dictionary
 	/**
 	 * Offset to unset
 	 */
-	public function offsetUnset($offset)
+	public function offsetUnset(mixed $offset): void
 	{
 		unset($this->values[$offset]);
 	}
@@ -137,7 +134,7 @@ class Dictionary
 	/**
 	 * Count elements of an object
 	 */
-	public function count()
+	public function count(): int
 	{
 		return count($this->values);
 	}
@@ -147,7 +144,7 @@ class Dictionary
 	 *
 	 * @return array
 	 */
-	public function toArray()
+	public function toArray(): array
 	{
 		return $this->values;
 	}
@@ -156,7 +153,7 @@ class Dictionary
 	 * Returns true if the dictionary is empty.
 	 * @return bool
 	 */
-	public function isEmpty()
+	public function isEmpty(): bool
 	{
 		return empty($this->values);
 	}

@@ -8,13 +8,13 @@ class Utils
 {
 	/**
 	 * Переводит строку из under_score в camelCase
-	 * 
+	 *
 	 * @param  string  $string                   строка для преобразования
 	 * @param  boolean $capitalizeFirstCharacter первый символ строчный или прописной
-	 * 
+	 *
 	 * @return string
 	 */
-	public static function underScoreToCamelCase($string, $capitalizeFirstCharacter = false)
+	public static function underScoreToCamelCase(string $string, bool $capitalizeFirstCharacter = false): string
 	{
 		// символы разного регистра
 		if (/*strtolower($string) != $string
@@ -35,20 +35,20 @@ class Utils
 
 	/**
 	 * Переводит строку из camelCase в under_score
-	 * 
+	 *
 	 * @param  string  $string    строка для преобразования
 	 * @param  boolean $uppercase
-	 * 
+	 *
 	 * @return string
 	 */
-	public static function camelCaseToUnderScore($string, $uppercase = true)
+	public static function camelCaseToUnderScore(string $string, bool $uppercase = true): string
 	{
 		// символы разного регистра
 		if (strtolower($string) != $string
 			&& strtoupper($string) != $string
 		) {
 			$string = ltrim(strtolower(preg_replace('/[A-Z]/', '_$0', $string)), '_');;
-		}		
+		}
 
 		if ($uppercase) {
 			$string = strtoupper($string);
@@ -64,10 +64,10 @@ class Utils
 	 * @param mixed $data
 	 * @param string $fromEncoding
 	 * @param string $toEncoding
-	 * 
+	 *
 	 * @return mixed
 	 */
-	public static function convertEncoding($data, $fromEncoding, $toEncoding)
+	public static function convertEncoding(mixed $data, string $fromEncoding, string $toEncoding): mixed
 	{
 		if (is_array($data)) {
 			foreach ($data as $key => $value) {
@@ -82,20 +82,20 @@ class Utils
 
 	/**
 	 * Вычисляет необходимость прерывания скрипта в долгих операциях
-	 * 
+	 *
 	 * @param integer $start_time
-	 * 
+	 *
 	 * @return bool
 	 */
-	public static function isNeedBreak($start_time)
+	public static function isNeedBreak(int $start_time): bool
 	{
 		$max_time = ini_get('max_execution_time');
 		$max_time = $max_time > 0 ? $max_time : (empty($_REQUEST['REQUEST_URI']) ? false : 60);
-		
+
 		if ($max_time > 0) {
 			return time() >= ($start_time + $max_time - 5);
 		}
 
-		return $max_time;
+		return (bool) $max_time;
 	}
 }

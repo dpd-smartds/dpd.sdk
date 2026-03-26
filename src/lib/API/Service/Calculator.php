@@ -2,6 +2,7 @@
 namespace Ipol\DPD\API\Service;
 
 use \Ipol\DPD\API\User\UserInterface;
+use \Ipol\DPD\API\Client\ClientInterface;
 use \Ipol\DPD\API\Client\Factory as ClientFactory;
 
 /**
@@ -9,12 +10,14 @@ use \Ipol\DPD\API\Client\Factory as ClientFactory;
  */
 class Calculator implements ServiceInterface
 {
-	protected $wdsl = 'https://ws.dpd.ru/services/calculator2?wsdl';
+	protected string $wdsl = 'https://ws.dpd.ru/services/calculator2?wsdl';
+
+	protected ClientInterface $client;
 
 	/**
      * Конструктор класса
-     * 
-     * @param \Ipol\DPD\API\User\UserInterface
+     *
+     * @param \Ipol\DPD\API\User\UserInterface $user
      */
 	public function __construct(UserInterface $user)
 	{
@@ -23,36 +26,36 @@ class Calculator implements ServiceInterface
 
 	/**
 	 * Рассчитать общую стоимость доставки по России и странам ТС.
-	 * 
+	 *
 	 * @param  array  $parms
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getServiceCost(array $parms)
+	public function getServiceCost(array $parms): array
 	{
 		return $this->client->invoke('getServiceCost2', $parms, 'request', 'serviceCode');
 	}
 
 	/**
 	 * Рассчитать стоимость доставки по параметрам  посылок по России и странам ТС.
-	 * 
+	 *
 	 * @param  array  $parms
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getServiceCostByParcels(array $parms)
+	public function getServiceCostByParcels(array $parms): array
 	{
 		return $this->client->invoke('getServiceCostByParcels2', $parms, 'request', 'serviceCode');
 	}
 
 	/**
 	 * Рассчитать общую стоимость доставки по международным направлениям
-	 * 
+	 *
 	 * @param  array  $parms
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getServiceCostInternational(array $parms)
+	public function getServiceCostInternational(array $parms): array
 	{
 		return $this->client->invoke('getServiceCostInternational', $parms, 'request', 'serviceCode');
 	}

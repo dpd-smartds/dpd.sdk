@@ -10,11 +10,14 @@ use \Ipol\DPD\Utils;
  */
 class Agent
 {
-	protected $cleared = false;
+	protected bool $cleared = false;
+
+	protected UserInterface $api;
+	protected TableInterface $table;
 
 	/**
 	 * Конструктор
-	 * 
+	 *
 	 * @param \Ipol\DPD\API\User\UserInterface $api   инстанс API
 	 * @param \Ipol\DPD\DB\TableInterface      $table инстанс таблицы для записи данных в БД
 	 */
@@ -25,17 +28,17 @@ class Agent
 	}
 
 	/**
-	 * @return \Ipol\DPD\User\UserInterface
+	 * @return \Ipol\DPD\API\User\UserInterface
 	 */
-	public function getApi()
+	public function getApi(): UserInterface
 	{
 		return $this->api;
 	}
 
 	/**
-	 * @return \Ipol\DPD\DB\Location\Table
+	 * @return \Ipol\DPD\DB\TableInterface
 	 */
-	public function getTable()
+	public function getTable(): TableInterface
 	{
 		return $this->table;
 	}
@@ -43,9 +46,9 @@ class Agent
 	/**
 	 * Удаляет все терминалы перед импортам
 	 *
-	 * @return boolean
+	 * @return bool
 	 */
-	public function deleteAll()
+	public function deleteAll(): bool
 	{
 		if ($this->cleared) return true;
 
@@ -72,12 +75,12 @@ class Agent
 
 	/**
 	 * Загружает терминалы без ограничений по габаритам
-	 * 
-	 * @param string $position Стартовая позиция импорта
-	 * 
-	 * @return bool|string
+	 *
+	 * @param int $position Стартовая позиция импорта
+	 *
+	 * @return bool|array
 	 */
-	public function loadUnlimited($position = 0)
+	public function loadUnlimited(int $position = 0): bool|array
 	{
 		$position   = $position ?: 0;
 		$index      = 0;
@@ -105,12 +108,12 @@ class Agent
 
 	/**
 	 * Загружает терминалы с ограничениями по габаритам
-	 * 
+	 *
 	 * @param string $position Стартовая позиция импорта
-	 * 
-	 * @return bool|string
+	 *
+	 * @return bool|array
 	 */
-	public function loadLimited($position = 'RU:0')
+	public function loadLimited(string $position = 'RU:0'): bool|array
 	{
 		$position   = is_array($position) ? $position : explode(':', $position ?: 'RU:0');
 		$started    = false;
@@ -146,12 +149,12 @@ class Agent
 
 	/**
 	 * Сохраняет информацию о терминале в БД
-	 * 
+	 *
 	 * @param array $item
-	 * 
-	 * @return bool|int
+	 *
+	 * @return int|false
 	 */
-	protected function loadTerminal($item)
+	protected function loadTerminal(array $item): int|false
 	{
 		if (!is_array($item)
 			|| (empty($item['TERMINAL_CODE']) && empty($item['CODE']))
@@ -212,7 +215,7 @@ class Agent
 			$fields['LIMIT_SUM_DIMENSION']       = isset($item['LIMITS']['DIMENSION_SUM'])       ? $item['LIMITS']['DIMENSION_SUM'] : 0;
 			$fields['LIMIT_MAX_VOLUME']          = round($fields['LIMIT_MAX_WIDTH'] * $fields['LIMIT_MAX_HEIGHT'] * $fields['LIMIT_MAX_LENGTH'] / 1000000, 3);
 		}
-		
+
 		$exists = $this->getTable()->getByCode($fields['CODE']);
 
 		if ($exists) {
@@ -226,13 +229,13 @@ class Agent
 
 	/**
 	 * Возвращает адрес терминала в виде строки
-	 * 
+	 *
 	 * @param array $address
 	 * @param bool  $short
-	 * 
+	 *
 	 * @return string
 	 */
-	protected function normalizeAddress($address, $short = false)
+	protected function normalizeAddress(array $address, bool $short = false): string
 	{
 		$address = array_replace_recursive([
 			'INDEX'       => '',
@@ -281,13 +284,13 @@ class Agent
 
 	/**
 	 * Возвращает график работы терминала в виде строки
-	 * 
+	 *
 	 * @param array  $schedule  график работы
 	 * @param string $operation операция для фильтрации
-	 * 
-	 * @return string
+	 *
+	 * @return array
 	 */
-	protected function normalizeSchedule($schedule, $operation)
+	protected function normalizeSchedule(array $schedule, string $operation): array
 	{
 		$schedule = array_key_exists('OPERATION', $schedule)
 			? array($schedule)
@@ -322,7 +325,7 @@ class Agent
 
 		$ret = array();
 		foreach ($grouped as $time => $days) {
-			usort($days, function($a, $b) use ($weekdays) {
+			usort($days, function(string $a, string $b) use ($weekdays): int {
 				return $weekdays[$a] - $weekdays[$b];
 			});
 
@@ -342,8 +345,8 @@ class Agent
 				$prevIndex = $currentIndex;
 			}
 
-			$ret[] = $timetable 
-				. $fromDay 
+			$ret[] = $timetable
+				. $fromDay
 				. ($fromDay != $prevDay ? '-'. $prevDay : '')
 				. ': '. $time;
 		}
@@ -353,19 +356,19 @@ class Agent
 
 	/**
 	 * Возвращает макс. сумму наложенного платежа
-	 * 
+	 *
 	 * @param array $item
-	 * 
-	 * @return double
+	 *
+	 * @return float
 	 */
-	protected function getMaxNppAmount($item)
+	protected function getMaxNppAmount(array $item): float
 	{
 		if (isset($item['EXTRA_SERVICE'])) {
 			$extraServices = array_key_exists('ES_CODE', $item['EXTRA_SERVICE']) ? array($item['EXTRA_SERVICE']) : $item['EXTRA_SERVICE'];
 
 			foreach ($extraServices as $extraService) {
 				if ($extraService['ES_CODE'] == 'НПП') {
-					return isset($extraService['PARAMS']['VALUE']) ? $extraService['PARAMS']['VALUE'] : 9999999999;
+					return isset($extraService['PARAMS']['VALUE']) ? (float) $extraService['PARAMS']['VALUE'] : 9999999999;
 				}
 			}
 		}
@@ -373,7 +376,7 @@ class Agent
 		return 0;
 	}
 
-	protected function getServices($item)
+	protected function getServices(array $item): array
 	{
 		$ret = [];
 
@@ -401,6 +404,6 @@ class Agent
 			}
 		}
 
-		return $ret;		
+		return $ret;
 	}
 }

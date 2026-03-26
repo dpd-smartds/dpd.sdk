@@ -1,7 +1,6 @@
 <?php
 namespace Ipol\DPD\DB;
 
-use \Bitrix\Main\SystemException;
 use \Ipol\DPD\Utils;
 
 /**
@@ -11,38 +10,40 @@ use \Ipol\DPD\Utils;
  * К значениям полей можно обратиться двумя способами
  *
  * - как к св-ву объекта, в этом случае перед чтением/записи св-ва
- *   будет произведен поиск метода setPopertyName/getPropertyName 
+ *   будет произведен поиск метода setPopertyName/getPropertyName
  *   и если они есть они будут вызваны и возвращен результат этого вызова
  *
  * - как к массиву, в этом случае данные будут записаны/возвращены как есть
  */
+#[\AllowDynamicProperties]
 class Model implements \ArrayAccess
 {
 	/**
 	 * Поля записи
-	 * @var array
+	 * @var array|false
 	 */
-	protected $fields = false;
+	protected array|false $fields = false;
 
 	/**
 	 * @var \Ipol\DPD\DB\TableInterface
 	 */
-	protected $table;
+	protected TableInterface $table;
 
 	/**
 	 * @return \Ipol\DPD\DB\TableInterface
 	 */
-	public function getTable()
+	public function getTable(): TableInterface
 	{
 		return $this->table;
 	}
 
 	/**
 	 * Конструктор класса
-	 * 
-	 * @param mixed $id ID или массив полей сущности
+	 *
+	 * @param TableInterface $table
+	 * @param mixed          $id    ID или массив полей сущности
 	 */
-	public function __construct(TableInterface $table, $id = false)
+	public function __construct(TableInterface $table, mixed $id = false)
 	{
 		$this->table  = $table;
 		$this->fields = $table->getFields();
@@ -52,12 +53,12 @@ class Model implements \ArrayAccess
 
 	/**
 	 * Получает поля сущности из БД
-	 * 
+	 *
 	 * @param  mixed $id ID или массив полей сущности
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function load($id)
+	public function load(mixed $id): bool
 	{
 		if (!$id) {
 			return false;
@@ -80,38 +81,38 @@ class Model implements \ArrayAccess
 
 	/**
 	 * Вызывается после получения полей сущности из БД
-	 * 
+	 *
 	 * @return void
 	 */
-	public function afterLoad()
+	public function afterLoad(): void
 	{}
 
 	/**
 	 * Добавляет запись в таблицу
-	 * 
-	 * @return bool
+	 *
+	 * @return int|false
 	 */
-	public function insert()
+	public function insert(): int|false
 	{
 		if ($this->id) {
 			throw new \Exception('Record is exists');
 		}
 
 		$ret = $this->getTable()->add($this->fields);
-		
+
 		if ($ret) {
 			$this->id = $ret;
 		}
-		
+
 		return $ret;
 	}
 
 	/**
 	 * Обновляет запись в таблице
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function update()
+	public function update(): bool
 	{
 		if (!$this->id) {
 			throw new \Exception('Record is not exists');
@@ -124,10 +125,10 @@ class Model implements \ArrayAccess
 
 	/**
 	 * Сохраняет запись вне зависимости от ее состояния
-	 * 
-	 * @return bool
+	 *
+	 * @return bool|int
 	 */
-	public function save()
+	public function save(): bool|int
 	{
 		if ($this->id) {
 			return $this->update();
@@ -138,10 +139,10 @@ class Model implements \ArrayAccess
 
 	/**
 	 * Удаляет запись из таблицы
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function delete()
+	public function delete(): bool
 	{
 		if (!$this->id) {
 			throw new \Exception('Record is not exists');
@@ -158,21 +159,21 @@ class Model implements \ArrayAccess
 
 	/**
 	 * Возвращает представление записи в виде массива
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getArrayCopy()
+	public function getArrayCopy(): array
 	{
 		return $this->fields;
 	}
 
 	/**
 	 * Проверяет существование св-ва
-	 * 
+	 *
 	 * @param  string  $prop
-	 * @return boolean
+	 * @return bool
 	 */
-	public function __isset($prop)
+	public function __isset(string $prop): bool
 	{
 		$prop = Utils::camelCaseToUnderScore($prop);
 
@@ -181,24 +182,24 @@ class Model implements \ArrayAccess
 
 	/**
 	 * Удаляет св-во сущности
-	 * 
+	 *
 	 * @param string $prop
-	 * 
+	 *
 	 * @return void
 	 */
-	public function __unset($prop)
+	public function __unset(string $prop): void
 	{
 		throw new \Exception("Can\'t be removed property {$prop}");
 	}
 
 	/**
 	 * Получает значение св-ва сущности
-	 * 
+	 *
 	 * @param  string $prop
-	 * 
+	 *
 	 * @return mixed
 	 */
-	public function __get($prop)
+	public function __get(string $prop): mixed
 	{
 		$method = 'get'. Utils::UnderScoreToCamelCase($prop, true);
 		if (method_exists($this, $method)) {
@@ -215,17 +216,18 @@ class Model implements \ArrayAccess
 
 	/**
 	 * Задает значение св-ва сущности
-	 * 
+	 *
 	 * @param string $prop
-	 * @param mixed $value
-	 * 
+	 * @param mixed  $value
+	 *
 	 * @return void
 	 */
-	public function __set($prop, $value)
+	public function __set(string $prop, mixed $value): void
 	{
 		$method = 'set'. Utils::UnderScoreToCamelCase($prop, true);
 		if (method_exists($this, $method)) {
-			return $this->$method($value);
+			$this->$method($value);
+			return;
 		}
 
 		$prop = Utils::camelCaseToUnderScore($prop);
@@ -237,31 +239,31 @@ class Model implements \ArrayAccess
 	}
 
 	/**
-	 * @param string $prop
-	 * 
+	 * @param mixed $prop
+	 *
 	 * @return bool
 	 */
-	public function offsetExists($prop)
+	public function offsetExists(mixed $prop): bool
 	{
 		return $this->__isset($prop);
 	}
 
 	/**
-	 * @param string $prop
-	 * 
+	 * @param mixed $prop
+	 *
 	 * @return void
 	 */
-	public function offsetUnset($prop)
+	public function offsetUnset(mixed $prop): void
 	{
 		throw new \Exception("Can\'t be removed property {$prop}");
 	}
 
 	/**
-	 * @param string $prop
-	 * 
+	 * @param mixed $prop
+	 *
 	 * @return mixed
 	 */
-	public function offsetGet($prop)
+	public function offsetGet(mixed $prop): mixed
 	{
 		if (!$this->offsetExists($prop)) {
 			throw new \Exception("Missing property {$prop}");
@@ -271,11 +273,12 @@ class Model implements \ArrayAccess
 	}
 
 	/**
-	 * @param string $prop
-	 * 
+	 * @param mixed $prop
+	 * @param mixed $value
+	 *
 	 * @return void
 	 */
-	public function offsetSet($prop, $value)
+	public function offsetSet(mixed $prop, mixed $value): void
 	{
 		if (!$this->offsetExists($prop)) {
 			throw new \Exception("Missing property {$prop}");

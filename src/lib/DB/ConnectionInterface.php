@@ -8,8 +8,8 @@ interface ConnectionInterface
 {
     /**
      * Возвращает инстанс PDO
-     * 
+     *
      * @return \PDO
      */
-    public function getPDO();
+    public function getPDO(): \PDO;
 }

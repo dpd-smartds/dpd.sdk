@@ -10,30 +10,30 @@ class Table extends AbstractTable
 {
 	/**
 	 * Возвращает имя таблицы
-	 * 
+	 *
 	 * @return string
 	 */
-	public function getTableName()
+	public function getTableName(): string
 	{
 		return 'b_ipol_dpd_terminal';
 	}
-	
+
 	/**
 	 * Возвращает название класса модели
-	 * 
+	 *
 	 * @return string
 	 */
-	public function getModelClass()
+	public function getModelClass(): string
 	{
 		return \Ipol\DPD\DB\Terminal\Model::class;
 	}
 
 	/**
 	 * Возвращает список полей и их значения по умолчанию
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getFields()
+	public function getFields(): array
 	{
 		return [
 			'ID'                        => null,
@@ -46,7 +46,7 @@ class Table extends AbstractTable
 			'PARCEL_SHOP_TYPE'          => null,
 			'SCHEDULE_SELF_PICKUP'      => null,
 			'SCHEDULE_SELF_DELIVERY'    => null,
-			'SCHEDULE_PAYMENT_CASH'     => null,		
+			'SCHEDULE_PAYMENT_CASH'     => null,
 			'SCHEDULE_PAYMENT_CASHLESS' => null,
 			'SCHEDULE_PAYMENTS'         => null,
 			'LATITUDE'                  => 0,
@@ -59,7 +59,7 @@ class Table extends AbstractTable
 			'LIMIT_MAX_HEIGHT'          => 0,
 			'LIMIT_MAX_VOLUME'          => 0,
 			'LIMIT_SUM_DIMENSION'       => 0,
-			'NPP_AMOUNT'                => 0,		
+			'NPP_AMOUNT'                => 0,
 			'NPP_AVAILABLE'             => 'N',
 			'SERVICES'                  => null,
 		];
@@ -67,14 +67,14 @@ class Table extends AbstractTable
 
 	/**
 	 * Ищет терминалы по местоположению
-	 * 
-	 * @param  int $locationId
-	 * @param  array  $select
-	 * 
-	 * @return \PDOStatement
+	 *
+	 * @param  mixed  $locationId
+	 * @param  string $select
+	 *
+	 * @return \PDOStatement|false
 	 */
-	public function findByLocationId($locationId, $select = '*')
-	{	
+	public function findByLocationId(mixed $locationId, string $select = '*'): \PDOStatement|false
+	{
 		return $this->find([
 			'select' => $select,
 			'where'  => 'LOCATION_ID = :location_id',
@@ -86,10 +86,13 @@ class Table extends AbstractTable
 
 	/**
 	 * Возвращает запись о терминале по его коду
-	 * 
-	 * @return array
+	 *
+	 * @param mixed  $code
+	 * @param string $select
+	 *
+	 * @return Model|false
 	 */
-	public function getByCode($code, $select = '*')
+	public function getByCode(mixed $code, string $select = '*'): Model|false
 	{
 		$data = $this->findFirst([
 			'select' => $select,

@@ -12,17 +12,17 @@ class Agents
 {
 	/**
 	 * Обновляет статусы заказов
-	 * 
+	 *
 	 * Обновление статусов происходит в 2 этапа.
 	 * На первом этапе обрабатываются заказы, которые создались в статусе "Ожидают проверки менеджером DPD"
-	 * На втором этапе обрабатываются остальные заказы. Для получения изменений по статусам используется 
+	 * На втором этапе обрабатываются остальные заказы. Для получения изменений по статусам используется
 	 * метод getStatesByClient
-	 * 
+	 *
 	 * @param \Ipol\DPD\Config\ConfigInterface $config
-	 * 
-	 * @return void
+	 *
+	 * @return array
 	 */
-	public static function checkOrderStatus(ConfigInterface $config)
+	public static function checkOrderStatus(ConfigInterface $config): array
 	{
 		return array_merge(
 			self::checkPindingOrderStatus($config),
@@ -32,10 +32,12 @@ class Agents
 
 	/**
 	 * Проверяет статусы заказов ожидающих проверки
-	 * 
-	 * @return void
+	 *
+	 * @param \Ipol\DPD\Config\ConfigInterface $config
+	 *
+	 * @return array
 	 */
-	protected static function checkPindingOrderStatus(ConfigInterface $config)
+	protected static function checkPindingOrderStatus(ConfigInterface $config): array
 	{
 		$ret    = [];
 		$table  = \Ipol\DPD\DB\Connection::getInstance($config)->getTable('order');
@@ -59,10 +61,12 @@ class Agents
 
 	/**
 	 * Проверяет статусы заказов прошедшие проверку
-	 * 
-	 * @return void
+	 *
+	 * @param \Ipol\DPD\Config\ConfigInterface $config
+	 *
+	 * @return array
 	 */
-	protected static function checkTrakingOrderStatus(ConfigInterface $config)
+	protected static function checkTrakingOrderStatus(ConfigInterface $config): array
 	{
 		$result = [];
 
@@ -75,7 +79,7 @@ class Agents
 			$ret = $service->getEvents();
 
 			if (!$ret) {
-				return $ret;
+				return $result;
 			}
 
 			$states = isset($ret['EVENT']) ? $ret['EVENT'] : [];
@@ -99,7 +103,7 @@ class Agents
 
 			foreach ($states as $state) {
 				$order = \Ipol\DPD\DB\Connection::getInstance($config)->getTable('order')->getByOrderId($state['CLIENT_ORDER_NR']);
-				
+
 				if (!$order) {
 					continue;
 				}
@@ -142,12 +146,12 @@ class Agents
 
 	/**
 	 * Загружает в локальную БД данные о местоположениях и терминалах
-	 * 
+	 *
 	 * @param \Ipol\DPD\Config\ConfigInterface $config
-	 * 
-	 * @return string
+	 *
+	 * @return void
 	 */
-	public static function loadExternalData(ConfigInterface $config)
+	public static function loadExternalData(ConfigInterface $config): void
 	{
 		$api = API::getInstanceByConfig($config);
 
@@ -205,7 +209,7 @@ class Agents
 				if ($ret !== true) {
 					break;
 				}
-			
+
 			default:
 				$ret      = true;
 				$currStep = 'LOAD_FINISH';

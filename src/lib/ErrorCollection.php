@@ -5,9 +5,9 @@ class ErrorCollection extends Dictionary
 {
 	/**
 	 * Constructor ErrorCollection.
-	 * @param Error[] $values Initial errors in the collection.
+	 * @param Error[]|null $values Initial errors in the collection.
 	 */
-	public function __construct(array $values = null)
+	public function __construct(?array $values = null)
 	{
 		if($values)
 		{
@@ -20,7 +20,7 @@ class ErrorCollection extends Dictionary
 	 * @param Error[] $errors
 	 * @return void
 	 */
-	public function add(array $errors)
+	public function add(array $errors): void
 	{
 		foreach($errors as $error)
 		{
@@ -33,7 +33,7 @@ class ErrorCollection extends Dictionary
 	 * @param string|int $code The code of the error.
 	 * @return Error|null
 	 */
-	public function getErrorByCode($code)
+	public function getErrorByCode(string|int $code): ?Error
 	{
 		foreach($this->values as $error)
 		{
@@ -50,10 +50,10 @@ class ErrorCollection extends Dictionary
 	/**
 	 * Adds an error to the collection.
 	 * @param Error $error An error object.
-	 * @param $offset Offset in the array.
+	 * @param mixed $offset Offset in the array.
 	 * @return void
 	 */
-	public function setError(Error $error, $offset = null)
+	public function setError(Error $error, mixed $offset = null): void
 	{
 		parent::offsetSet($offset, $error);
 	}
@@ -63,7 +63,7 @@ class ErrorCollection extends Dictionary
 	 * @param mixed $offset
 	 * @param mixed $value
 	 */
-	public function offsetSet($offset, $value)
+	public function offsetSet(mixed $offset, mixed $value): void
 	{
 		$this->setError($value, $offset);
 	}

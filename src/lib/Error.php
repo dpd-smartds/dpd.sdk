@@ -3,18 +3,15 @@ namespace Ipol\DPD;
 
 class Error
 {
-	/** @var int|string */
-	protected $code;
-
-	/** @var string */
-	protected $message;
+	protected int|string $code;
+	protected string $message;
 
 	/**
 	 * Creates a new Error.
 	 * @param string $message Message of the error.
 	 * @param int|string $code Code of the error.
 	 */
-	public function __construct($message, $code = 0)
+	public function __construct(string $message, int|string $code = 0)
 	{
 		$this->message = $message;
 		$this->code = $code;
@@ -24,7 +21,7 @@ class Error
 	 * Returns the code of the error.
 	 * @return int|string
 	 */
-	public function getCode()
+	public function getCode(): int|string
 	{
 		return $this->code;
 	}
@@ -33,12 +30,12 @@ class Error
 	 * Returns the message of the error.
 	 * @return string
 	 */
-	public function getMessage()
+	public function getMessage(): string
 	{
 		return $this->message;
 	}
 
-	public function __toString()
+	public function __toString(): string
 	{
 		return $this->getMessage();
 	}

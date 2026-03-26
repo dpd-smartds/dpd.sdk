@@ -2,6 +2,7 @@
 namespace Ipol\DPD\API\Service;
 
 use \Ipol\DPD\API\User\UserInterface;
+use \Ipol\DPD\API\Client\ClientInterface;
 use \Ipol\DPD\API\Client\Factory as ClientFactory;
 
 /**
@@ -9,12 +10,14 @@ use \Ipol\DPD\API\Client\Factory as ClientFactory;
  */
 class Order implements ServiceInterface
 {
-	protected $wdsl = 'https://ws.dpd.ru/services/order2?wsdl';
+	protected string $wdsl = 'https://ws.dpd.ru/services/order2?wsdl';
+
+	protected ClientInterface $client;
 
 	/**
      * Конструктор класса
-     * 
-     * @param \Ipol\DPD\API\User\UserInterface
+     *
+     * @param \Ipol\DPD\API\User\UserInterface $user
      */
 	public function __construct(UserInterface $user)
 	{
@@ -24,26 +27,26 @@ class Order implements ServiceInterface
 
 	/**
 	 * Создает заказ в системе DPD
-	 * 
+	 *
 	 * @param  array $parms
-	 * 
+	 *
 	 * @return array
 	 */
-	public function createOrder($parms)
+	public function createOrder(array $parms): array
 	{
 		return $this->client->invoke('createOrder', $parms, 'orders');
 	}
 
 	/**
 	 * Отменяет заказ
-	 * 
-	 * @param  integer $internalNumber     Внутренний номер заказа
-	 * @param  integer $externalNumber     Номер заказа DPD
-	 * @param  string  $pickupDate         Дата приёма груза
-	 * 
+	 *
+	 * @param  int         $internalNumber     Внутренний номер заказа
+	 * @param  int         $externalNumber     Номер заказа DPD
+	 * @param  string|null $pickupDate         Дата приёма груза
+	 *
 	 * @return array
 	 */
-	public function cancelOrder($internalNumber, $externalNumber, $pickupDate = false)
+	public function cancelOrder(int $internalNumber, int $externalNumber, ?string $pickupDate = null): array
 	{
 		return $this->client->invoke('cancelOrder', array(
 			'cancel' => array_filter(array(
@@ -56,13 +59,13 @@ class Order implements ServiceInterface
 
 	/**
 	 * Проверяет статус заказа
-	 * 
-	 * @param integer $internalNumber
-	 * @param string  $pickupDate
-	 * 
+	 *
+	 * @param int         $internalNumber
+	 * @param string|null $pickupDate
+	 *
 	 * @return array
 	 */
-	public function getOrderStatus($internalNumber, $pickupDate = false)
+	public function getOrderStatus(int $internalNumber, ?string $pickupDate = null): array
 	{
 		return $this->client->invoke('getOrderStatus', array(
 			'order' => array_filter(array(
@@ -76,14 +79,14 @@ class Order implements ServiceInterface
 	 * Получает файл накладной
 	 *
 	 * Если не заданы parcelCount или cargoValue, то при формировании файла выводятся параметры из заказа.
-	 * 
-	 * @param  string  $orderNum    Номер заказа DPD
-	 * @param  int     $parcelCount Количество мест в заказе
-	 * @param  double  $cargoValue  Сумма объявленной ценности, руб.
-	 * 
-	 * @return mixed 
+	 *
+	 * @param  string     $orderNum    Номер заказа DPD
+	 * @param  int|null   $parcelCount Количество мест в заказе
+	 * @param  float|null $cargoValue  Сумма объявленной ценности, руб.
+	 *
+	 * @return mixed
 	 */
-	public function getInvoiceFile($orderNum, $parcelCount = false, $cargoValue = false)
+	public function getInvoiceFile(string $orderNum, ?int $parcelCount = null, ?float $cargoValue = null): mixed
 	{
 		$ret = $this->client->invoke('getInvoiceFile', array_filter(array(
 			'orderNum'    => $orderNum,
@@ -95,14 +98,14 @@ class Order implements ServiceInterface
 	}
 
 	/**
-	 * @param string $datePickup   Дата приёма груза
-	 * @param string $regularNum   Номер регулярного заказа DPD
-	 * @param string $cityPickupId Идентификатор города приёма груза в системе DPD
-	 * @param string $addressCode  Код адреса в информационных системах заказчика и DPD
-	 * 
+	 * @param string      $datePickup   Дата приёма груза
+	 * @param string|null $regularNum   Номер регулярного заказа DPD
+	 * @param string|null $cityPickupId Идентификатор города приёма груза в системе DPD
+	 * @param string|null $addressCode  Код адреса в информационных системах заказчика и DPD
+	 *
 	 * @return mixed
 	 */
-	public function getRegisterFile($datePickup, $regularNum = false, $cityPickupId = false, $addressCode = false)
+	public function getRegisterFile(string $datePickup, ?string $regularNum = null, ?string $cityPickupId = null, ?string $addressCode = null): mixed
 	{
 		return $this->client->invoke('getRegisterFile', array_filter(array(
 			'DATE_PICKUP'    => $datePickup,

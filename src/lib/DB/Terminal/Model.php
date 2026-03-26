@@ -12,15 +12,15 @@ class Model extends BaseModel implements \JsonSerializable
 {
 	/**
 	 * Проверяет может ли терминал принять посылку
-	 * 
+	 *
 	 * @param  \Ipol\DPD\Shipment $shipment
 	 * @param  bool               $checkLocation
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function checkShipment(Shipment $shipment, $checkLocation = true)
+	public function checkShipment(Shipment $shipment, bool $checkLocation = true): bool
 	{
-		if ($checkLocation 
+		if ($checkLocation
 			&& !$this->checkLocation($shipment->getReceiver())
 		) {
 			return false;
@@ -41,24 +41,24 @@ class Model extends BaseModel implements \JsonSerializable
 
 	/**
 	 * Сверяет местоположение терминала и переданного местоположения
-	 * 
+	 *
 	 * @param  array  $location
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function checkLocation(array $location)
+	public function checkLocation(array $location): bool
 	{
 		return $this->fields['LOCATION_ID'] == $location['CITY_ID'];
 	}
 
 	/**
 	 * Проверяет возможность принять НПП на терминале
-	 * 
+	 *
 	 * @param \Ipol\DPD\Shipment $shipment
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function checkShipmentPayment(Shipment $shipment)
+	public function checkShipmentPayment(Shipment $shipment): bool
 	{
 		if ($this->fields['NPP_AVAILABLE'] != 'Y')  {
 			return false;
@@ -75,7 +75,7 @@ class Model extends BaseModel implements \JsonSerializable
 
 		$currencyFrom  = $shipment->getConfig()->get('CURRENCY', '', $location['COUNTRY_CODE']);
 		$currencyTo    = $shipment->getCurrency();
-	
+
 		$terminalPrice = $converter->convert($this->fields['NPP_AMOUNT'], $currencyFrom, $currencyTo);
 		$shipmentPrice = $shipment->getPrice();
 
@@ -84,12 +84,12 @@ class Model extends BaseModel implements \JsonSerializable
 
 	/**
 	 * Проверяет габариты посылки на возможность ее принятия на терминале
-	 * 
+	 *
 	 * @param \Ipol\DPD\Shipment $shipment
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function checkShipmentDimessions(Shipment $shipment)
+	public function checkShipmentDimessions(Shipment $shipment): bool
 	{
 		if ($this->fields['IS_LIMITED'] != 'Y') {
 			return true;
@@ -122,19 +122,19 @@ class Model extends BaseModel implements \JsonSerializable
 		return true;
 	}
 
-	public function setSchedulePayments($value)
+	public function setSchedulePayments(mixed $value): static
 	{
 		$this->fields['SCHEDULE_PAYMENTS'] = serialize($value);
 
 		return $this;
 	}
 
-	public function getSchedulePayments($value)
+	public function getSchedulePayments(): array
 	{
 		return unserialize($this->fields['SCHEDULE_PAYMENTS'] ?: 'a:0:{}') ?: [];
 	}
 
-	public function jsonSerialize()
+	public function jsonSerialize(): mixed
 	{
 		return [
 			'ID'                             => $this->fields['ID'],

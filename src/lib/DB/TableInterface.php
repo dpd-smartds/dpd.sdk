@@ -8,73 +8,73 @@ interface TableInterface
 {
     /**
      * Возвращает соединение ассоциированное с таблицей
-     * 
+     *
      * @return \Ipol\DPD\DB\ConnectionInterface
      */
-    public function getConnection();
+    public function getConnection(): ConnectionInterface;
 
     /**
      * Возвращает инстанс PDO
-     * 
+     *
      * @return \PDO
      */
-    public function getPDO();
+    public function getPDO(): \PDO;
 
     /**
      * Возвращает имя таблицы
-     * 
+     *
      * @return string
      */
-    public function getTableName();
+    public function getTableName(): string;
 
     /**
      * Возвращает имя класса модели
-     * 
+     *
      * @return string
      */
-    public function getModelClass();
+    public function getModelClass(): string;
 
     /**
      * Возвращает набор полей таблицы
      * [
      *  fieldName => defaultValue
      * ]
-     * 
-     * @return array 
+     *
+     * @return array
      */
-    public function getFields();
+    public function getFields(): array;
 
     /**
      * Добавление записи
-     * 
+     *
      * @param array $values
-     * 
-     * @return bool
+     *
+     * @return int|false
      */
-    public function add($values);
+    public function add(array $values): int|false;
 
     /**
      * Обновление записи
-     * 
+     *
      * @param int   $id
      * @param array $values
-     * 
+     *
      * @return bool
      */
-    public function update($id, $values);
+    public function update(int $id, array $values): bool;
 
     /**
      * Удаление записи
-     * 
+     *
      * @param int $id
-     * 
+     *
      * @return bool
      */
-    public function delete($id);
+    public function delete(int $id): bool;
 
     /**
      * Выборка записей
-     * 
+     *
      * $parms = "id = 1" or
      * $parms = [
      *  'select' => '*',
@@ -83,26 +83,26 @@ interface TableInterface
      *  'limit'  => '0,1',
      *  'bind'   => [':id' => 1]
      * ]
-     * 
+     *
      * @param string|array $parms
-     * 
-     * @return \PDOStatement
+     *
+     * @return \PDOStatement|false
      */
-    public function find($parms = []);
+    public function find(string|array $parms = []): \PDOStatement|false;
 
     /**
      * Выборка одной записи, псевдномим над find([limit => 0,1])
-     * 
+     *
      * @param int|string|array $parms
-     * 
-     * @return array
+     *
+     * @return array|false
      */
-    public function findFirst($parms = []);
+    public function findFirst(int|string|array $parms = []): array|false;
 
     /**
      * Проверка и создание таблицы по необходимости
-     * 
+     *
      * @return void
      */
-    public function checkTableSchema();
+    public function checkTableSchema(): void;
 }

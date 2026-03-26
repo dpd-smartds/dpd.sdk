@@ -1,7 +1,6 @@
 <?php
 namespace Ipol\DPD\DB\Location;
 
-use \Ipol\DPD\Config\ConfigInterface;
 use \Ipol\DPD\API\User\UserInterface;
 use \Ipol\DPD\DB\TableInterface;
 use \Ipol\DPD\Utils;
@@ -14,16 +13,16 @@ class Agent
 	/**
 	 * @deprecated
 	 */
-	protected static $cityFilePath = 'ftp://integration:xYUX~7W98@ftp.dpd.ru/integration/GeographyDPD_%s.csv';
+	protected static string $cityFilePath = 'ftp://integration:xYUX~7W98@ftp.dpd.ru/integration/GeographyDPD_%s.csv';
 
-	protected $api;
-	protected $table;
+	protected UserInterface $api;
+	protected TableInterface $table;
 
 	/**
 	 * Конструктор
-	 * 
-	 * @param \Ipol\DPD\User\UserInterface $api   инстанс API
-	 * @param \Ipol\DPD\DB\TableInterface  $table инстанс таблицы для записи данных в БД
+	 *
+	 * @param \Ipol\DPD\API\User\UserInterface $api   инстанс API
+	 * @param \Ipol\DPD\DB\TableInterface      $table инстанс таблицы для записи данных в БД
 	 */
 	public function __construct(UserInterface $api, TableInterface $table)
 	{
@@ -32,9 +31,9 @@ class Agent
 	}
 
 	/**
-	 * @return \Ipol\DPD\User\UserInterface
+	 * @return \Ipol\DPD\API\User\UserInterface
 	 */
-	public function getApi()
+	public function getApi(): UserInterface
 	{
 		return $this->api;
 	}
@@ -42,17 +41,17 @@ class Agent
 	/**
 	 * @return \Ipol\DPD\DB\Location\Table
 	 */
-	public function getTable()
+	public function getTable(): TableInterface
 	{
 		return $this->table;
 	}
 
 	/**
 	 * Возвращает normalizer адресов
-	 * 
-	 * @return \Ipol\DPD\DB\Location\Normilizer
+	 *
+	 * @return \Ipol\DPD\DB\Location\Normalizer
 	 */
-	public function getNormalizer()
+	public function getNormalizer(): Normalizer
 	{
 		return $this->getTable()->getNormalizer();
 	}
@@ -60,13 +59,13 @@ class Agent
 	/**
 	 * @return string
 	 */
-	public function getCityFilePath()
+	public function getCityFilePath(): string
 	{
 		$path  = sprintf(static::$cityFilePath, date('Ymd'));
 		$parts = parse_url($path);
 
-		if (!is_array($parts) 
-			|| !isset($parts['scheme']) 
+		if (!is_array($parts)
+			|| !isset($parts['scheme'])
 			|| $parts['scheme'] != 'ftp'
 		) {
 			return $path;
@@ -113,21 +112,21 @@ class Agent
 
 	/**
 	 * Обновляет список городов обслуживания
-	 * 
-	 * @param integer $position Стартовая позиция курсора в файле
-	 * @param array   $countries Массив стран для обработки
-	 * 
-	 * @return true|integer
+	 *
+	 * @param int   $position  Стартовая позиция курсора в файле
+	 * @param array $countries Массив стран для обработки
+	 *
+	 * @return true|array
 	 */
-	public function loadAll($position = 0, $countries = ['RU', 'KZ', 'BY', 'AM', 'KG'])
+	public function loadAll(int $position = 0, array $countries = ['RU', 'KZ', 'BY', 'AM', 'KG']): true|array
 	{
 		@ini_set('auto_detect_line_endings', true);
-		
+
 		$start_time = time();
 		$countries  = array_intersect_key([
-				'RU' => 'россия', 
-				'KZ' => 'казахстан', 
-				'BY' => 'беларусь', 
+				'RU' => 'россия',
+				'KZ' => 'казахстан',
+				'BY' => 'беларусь',
 				'AM' => 'армения',
 				'KG' => 'киргизия',
 			], array_flip($countries)
@@ -153,7 +152,7 @@ class Agent
 			}
 
 			$row = Utils::convertEncoding($row, 'windows-1251', 'UTF-8');
-			
+
 			if (!isset($row[5])) {
 				continue;
 			}
@@ -161,7 +160,7 @@ class Agent
 			$country = $row[5];
 			$region  = $row[4];
 
-			if (!empty($countries) 
+			if (!empty($countries)
 				&& !in_array(mb_strtolower($country), $countries)
 			) {
 				continue;
@@ -188,13 +187,13 @@ class Agent
 
 	/**
 	 * Обновляет города в которых доступен НПП
-	 * 
+	 *
 	 * @param string $position  Стартовая позиция импорта
 	 * @param array  $countries Массив стран для обработки
-	 * 
-	 * @return true|string
+	 *
+	 * @return true|array
 	 */
-	public function loadCashPay($position = 'RU:0', $countries = ['RU', 'KZ', 'BY', 'AM', 'KG'])
+	public function loadCashPay(string $position = 'RU:0', array $countries = ['RU', 'KZ', 'BY', 'AM', 'KG']): true|array
 	{
 		$position   = explode(':', $position ?: 'RU:0');
 		$started    = false;
@@ -246,13 +245,14 @@ class Agent
 
 	/**
 	 * Сохраняет город в БД
-	 * 
+	 *
 	 * @param array $city
 	 * @param array $additFields
-	 * 
-	 * @return bool
+	 * @param bool  $needUpdate
+	 *
+	 * @return int|false
 	 */
-	protected function loadLocation($city, $additFields = array(), $needUpdate = true)
+	protected function loadLocation(array $city, array $additFields = array(), bool $needUpdate = true): int|false
 	{
 		$fields = array_merge($city, $additFields);
 

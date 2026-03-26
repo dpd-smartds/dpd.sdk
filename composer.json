@@ -9,12 +9,20 @@
         "dpd soap"
     ],
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4",
         "symfony/cache": "7.1"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
     },
     "autoload": {
         "psr-4": {
             "Ipol\\DPD\\": "src/lib"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Ipol\\DPD\\Tests\\": "tests/"
         }
     }
 }

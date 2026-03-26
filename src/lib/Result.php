@@ -6,14 +6,9 @@ namespace Ipol\DPD;
  */
 class Result
 {
-	/** @var bool */
-	protected $isSuccess = true;
-
-	/** @var ErrorCollection */
-	protected $errors;
-
-	/** @var  array */
-	protected $data = array();
+	protected bool $isSuccess = true;
+	protected ErrorCollection $errors;
+	protected array $data = array();
 
 	public function __construct()
 	{
@@ -25,7 +20,7 @@ class Result
 	 *
 	 * @return bool
 	 */
-	public function isSuccess()
+	public function isSuccess(): bool
 	{
 		return $this->isSuccess;
 	}
@@ -35,7 +30,7 @@ class Result
 	 *
 	 * @param Error $error
 	 */
-	public function addError(Error $error)
+	public function addError(Error $error): void
 	{
 		$this->isSuccess = false;
 		$this->errors[] = $error;
@@ -46,7 +41,7 @@ class Result
 	 *
 	 * @return Error[]
 	 */
-	public function getErrors()
+	public function getErrors(): array
 	{
 		return $this->errors->toArray();
 	}
@@ -56,7 +51,7 @@ class Result
 	 *
 	 * @return ErrorCollection
 	 */
-	public function getErrorCollection()
+	public function getErrorCollection(): ErrorCollection
 	{
 		return $this->errors;
 	}
@@ -66,7 +61,7 @@ class Result
 	 *
 	 * @return array
 	 */
-	public function getErrorMessages()
+	public function getErrorMessages(): array
 	{
 		$messages = array();
 
@@ -81,7 +76,7 @@ class Result
 	 *
 	 * @param Error[] $errors
 	 */
-	public function addErrors(array $errors)
+	public function addErrors(array $errors): void
 	{
 		$this->isSuccess = false;
 		$this->errors->add($errors);
@@ -91,7 +86,7 @@ class Result
 	 * Sets data of the result.
 	 * @param array $data
 	 */
-	public function setData(array $data)
+	public function setData(array $data): void
 	{
 		$this->data = $data;
 	}
@@ -100,7 +95,7 @@ class Result
 	 * Returns data array saved into the result.
 	 * @return array
 	 */
-	public function getData()
+	public function getData(): array
 	{
 		return $this->data;
 	}

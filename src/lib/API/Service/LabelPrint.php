@@ -2,6 +2,7 @@
 namespace Ipol\DPD\API\Service;
 
 use \Ipol\DPD\API\User\UserInterface;
+use \Ipol\DPD\API\Client\ClientInterface;
 use \Ipol\DPD\API\Client\Factory as ClientFactory;
 
 /**
@@ -9,12 +10,14 @@ use \Ipol\DPD\API\Client\Factory as ClientFactory;
  */
 class LabelPrint implements ServiceInterface
 {
-	protected $wdsl = 'https://ws.dpd.ru/services/label-print?wsdl';
+	protected string $wdsl = 'https://ws.dpd.ru/services/label-print?wsdl';
+
+	protected ClientInterface $client;
 
 	/**
      * Конструктор класса
-     * 
-     * @param \Ipol\DPD\API\User\UserInterface
+     *
+     * @param \Ipol\DPD\API\User\UserInterface $user
      */
 	public function __construct(UserInterface $user)
 	{
@@ -24,15 +27,15 @@ class LabelPrint implements ServiceInterface
 
 	/**
 	 * Формирует файл с наклейками DPD
-	 * 
-	 * @param integer $orderNum      номер заказа
-	 * @param integer $parcelsNumber кол-во посылок (наклеек)
-	 * @param string  $fileFormat    формат итогового файла, по умолчанию PDF
-	 * @param string  $pageSize      размер страницы, по умолчанию A5
-	 * 
+	 *
+	 * @param int    $orderNum      номер заказа
+	 * @param int    $parcelsNumber кол-во посылок (наклеек)
+	 * @param string $fileFormat    формат итогового файла, по умолчанию PDF
+	 * @param string $pageSize      размер страницы, по умолчанию A5
+	 *
 	 * @return mixed
 	 */
-	public function createLabelFile($orderNum, $parcelsNumber = 1, $fileFormat = 'PDF', $pageSize = 'A5')
+	public function createLabelFile(int $orderNum, int $parcelsNumber = 1, string $fileFormat = 'PDF', string $pageSize = 'A5'): mixed
 	{
 		return $this->client->invoke('createLabelFile', array(
 			'fileFormat' => $fileFormat,

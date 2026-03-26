@@ -5,11 +5,11 @@ interface WriteableConfigInterface extends ConfigInterface
 {
     /**
      * Запись значения опции
-     * 
+     *
      * @param string $option Название опции
      * @param mixed  $value  Значение опции
-     * 
-     * @return self
+     *
+     * @return static
      */
-    public function set($option, $value);
+    public function set(string $option, mixed $value): static;
 }

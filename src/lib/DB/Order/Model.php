@@ -12,19 +12,19 @@ class Model extends BaseModel
 {
 	const SERVICE_VARIANT_D = 'Д';
 	const SERVICE_VARIANT_T = 'Т';
-	
+
 	/**
 	 * Отправление
-	 * @var \Ipol\DPD\Shipment
+	 * @var \Ipol\DPD\Shipment|null
 	 */
-	protected $shipment;
+	protected ?Shipment $shipment = null;
 
 	/**
 	 * Возвращает список статусов и их описаний
-	 * 
+	 *
 	 * @return array
 	 */
-	public static function StatusList()
+	public static function StatusList(): array
 	{
 		return [
 			DpdOrder::STATUS_NEW => 'Новый заказ, еще не отправлялся в DPD',
@@ -39,12 +39,12 @@ class Model extends BaseModel
 			DpdOrder::STATUS_TRANSIT => 'Посылка находится в пути',
 			DpdOrder::STATUS_TRANSIT_TERMINAL => 'Посылка находится на транзитном терминале',
 			DpdOrder::STATUS_ARRIVE_PICKUP => 'Заказ готов к выдаче на пункте',
-			DpdOrder::STATUS_ARRIVE_COURIER => '​Заказ готов к передаче курьеру для доставки',
+			DpdOrder::STATUS_ARRIVE_COURIER => '​Заказ готов к передаче курьеру для доставки',
 			DpdOrder::STATUS_COURIER => 'Посылка передана курьеру',
-			
+
 			DpdOrder::STATUS_TRANSIT_RETURN => 'Заказ следует по маршруту до терминала возврата',
 			DpdOrder::STATUS_ARRIVE_PICKUP_RETURN => 'Заказ на возврат готов к выдаче',
-			DpdOrder::STATUS_ARRIVE_COURIER_RETURN => '​Заказ на возврат готов к передаче курьеру для доставки',
+			DpdOrder::STATUS_ARRIVE_COURIER_RETURN => '​Заказ на возврат готов к передаче курьеру для доставки',
 			DpdOrder::STATUS_COURIER_RETURN => 'Посылка передана курьеру для возврата',
 
 			DpdOrder::STATUS_CUSTOMS_CLEARANCE => 'Таможенное оформление в стране отправления',
@@ -69,10 +69,10 @@ class Model extends BaseModel
 	 * Возвращает отправку
 	 *
 	 * @param bool $forced true - создает новый инстанс на основе полей записи
-	 * 
+	 *
 	 * @return \Ipol\DPD\Shipment
 	 */
-	public function getShipment($forced = false)
+	public function getShipment(bool $forced = false): Shipment
 	{
 		if (is_null($this->shipment) || $forced) {
 			$this->shipment = new Shipment($this->getTable()->getConfig());
@@ -99,12 +99,12 @@ class Model extends BaseModel
 	/**
 	 * Ассоциирует внешнюю отправку с записью
 	 * Происходит заполнение полей записи на основе данных отправки
-	 * 
+	 *
 	 * @param \Ipol\DPD\Shipment $shipment
-	 * 
-	 * @return self
+	 *
+	 * @return static
 	 */
-	public function setShipment(Shipment $shipment)
+	public function setShipment(Shipment $shipment): static
 	{
 		$this->shipment         = $shipment;
 		$this->senderLocation   = $shipment->getSender()['ID'];
@@ -129,10 +129,12 @@ class Model extends BaseModel
 
 	/**
 	 * Сеттер св-ва ORDER_ITEMS
-	 * 
-	 * @param array $items
+	 *
+	 * @param array|string $items
+	 *
+	 * @return static
 	 */
-	public function setOrderItems($items)
+	public function setOrderItems(array|string $items): static
 	{
 		$this->fields['ORDER_ITEMS'] = is_string($items)
 			? $items
@@ -146,10 +148,10 @@ class Model extends BaseModel
 
 	/**
 	 * Геттер св-ва ORDER_ITEMS
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getOrderItems()
+	public function getOrderItems(): array
 	{
 		return is_string($this->fields['ORDER_ITEMS'])
 			? \unserialize($this->fields['ORDER_ITEMS'])
@@ -159,9 +161,11 @@ class Model extends BaseModel
 	/**
 	 * Выставляет вариант оплаты доставки
 	 *
+	 * @param mixed $value
+	 *
 	 * @return void
 	 */
-	public function setPaymentType($value)
+	public function setPaymentType(mixed $value): void
 	{
 		$this->fields['PAYMENT_TYPE'] = $value;
 		$this->reloadUnits();
@@ -169,12 +173,12 @@ class Model extends BaseModel
 
 	/**
 	 * Сеттер св-ва NPP
-	 * 
-	 * @param float $npp
-	 * 
-	 * @return self
+	 *
+	 * @param mixed $value
+	 *
+	 * @return static
 	 */
-	public function setNpp($value)
+	public function setNpp(mixed $value): static
 	{
 		$this->fields['NPP'] = $value == 'Y' ? 'Y' : 'N';
 		$this->reloadUnits();
@@ -187,7 +191,7 @@ class Model extends BaseModel
 	 *
 	 * @return float
 	 */
-	public function getSumNpp()
+	public function getSumNpp(): float
 	{
 		$ret = 0;
 
@@ -200,31 +204,33 @@ class Model extends BaseModel
 
 	/**
 	 * Устанавливает сумму наложенного платежа
-	 * 
+	 *
 	 * @deprecated use setUnitLoads method
 	 */
-	public function setSumNpp($sum)
+	public function setSumNpp(mixed $sum): void
 	{
 		throw new \Exception('use setUnitLoads method for set npp sum');
 	}
 
 	/**
 	 * Выставляет флаг ОЦ
-	 * 
+	 *
+	 * @param mixed $value
+	 *
 	 * @return void
 	 */
-	public function setUseCargoValue($value)
+	public function setUseCargoValue(mixed $value): void
 	{
 		$this->fields['USE_CARGO_VALUE'] = $value == 'Y' ? 'Y' : 'N';
 		$this->reloadUnits();
 	}
 
 	/**
-	 * Возвращает сумму наложенного платежа
+	 * Возвращает сумму объявленной ценности
 	 *
 	 * @return float
 	 */
-	public function getCargoValue()
+	public function getCargoValue(): float
 	{
 		$ret = 0;
 
@@ -237,10 +243,10 @@ class Model extends BaseModel
 
 	/**
 	 * Устанавливает сумму ОЦ
-	 * 
+	 *
 	 * @deprecated use setUnitLoads method
 	 */
-	public function setCargoValue($sum)
+	public function setCargoValue(mixed $sum): void
 	{
 		throw new \Exception('use setUnitLoads method for set cargo value');
 	}
@@ -248,19 +254,19 @@ class Model extends BaseModel
 	/**
 	 * Устанавливает вложения заказа
 	 *
-	 * @param array $value
-	 * 
-	 * @return void
+	 * @param array|string $value
+	 *
+	 * @return static
 	 */
-	public function setUnitLoads($value)
-	{	
+	public function setUnitLoads(array|string $value): static
+	{
 		if (!is_string($value)) {
 			$items      = [];
 			$isReplaced = true;
 
 			foreach ((array) $value as $k => $item) {
 				$item['QUANTITY'] = (int) $item['QUANTITY'];
-				
+
 				if (isset($item['CARGO'])) {
 					if ($this->fields['USE_CARGO_VALUE'] != 'Y') {
 						$item['CARGO'] = 0;
@@ -268,7 +274,7 @@ class Model extends BaseModel
 						$item['CARGO'] = round($item['CARGO'], 2);
 					}
 				}
-				
+
 				if (isset($item['NPP'])) {
 					if ($this->fields['NPP'] != 'Y') {
 						$item['NPP'] = 0;
@@ -281,7 +287,7 @@ class Model extends BaseModel
 					$isReplaced = false;
 				}
 
-				if ($this->paymentType != DpdOrder::PAYMENT_TYPE_OUP 
+				if ($this->paymentType != DpdOrder::PAYMENT_TYPE_OUP
 					|| !isset($item['ID'])
 					|| $item['ID'] != 'DELIVERY'
 				) {
@@ -323,7 +329,7 @@ class Model extends BaseModel
 	 *
 	 * @return array
 	 */
-	public function getUnitLoads()
+	public function getUnitLoads(): array
 	{
 		return \is_string($this->fields['UNIT_LOADS'])
 			? \unserialize($this->fields['UNIT_LOADS'])
@@ -333,12 +339,12 @@ class Model extends BaseModel
 
 	/**
 	 * Перезаполняет вложения на основе состава заказа
-	 * 
+	 *
 	 * @return void
 	 */
-	public function reloadUnits()
+	public function reloadUnits(): void
 	{
-		$this->unitLoads = array_merge(array_map(function($item) {
+		$this->unitLoads = array_merge(array_map(function(array $item): array {
 			return [
 				'ID'       => isset($item['ID']) ? $item['ID'] : crc32($item['NAME']),
 				'NAME'     => $item['NAME'],
@@ -363,11 +369,11 @@ class Model extends BaseModel
 	/**
 	 * Устанавливает стоимость доставки
 	 *
-	 * @param float $value
-	 * 
-	 * @return self
+	 * @param mixed $value
+	 *
+	 * @return static
 	 */
-	public function setPriceDelivery($value)
+	public function setPriceDelivery(mixed $value): static
 	{
 		$this->fields['PRICE_DELIVERY'] = $value;
 		$this->reloadUnits();
@@ -378,11 +384,11 @@ class Model extends BaseModel
 	/**
 	 * Устанавливает тариф доставки
 	 *
-	 * @param $value
-	 * 
-	 * @return self
+	 * @param mixed $value
+	 *
+	 * @return static
 	 */
-	public function setServiceCode($value)
+	public function setServiceCode(mixed $value): static
 	{
 		$this->fields['SERVICE_CODE'] = $value;
 
@@ -396,11 +402,11 @@ class Model extends BaseModel
 	/**
 	 * Устанавливает вариант доставки
 	 *
-	 * @param string $variant
-	 * 
-	 * @return self
+	 * @param string|array $variant
+	 *
+	 * @return static
 	 */
-	public function setServiceVariant($variant)
+	public function setServiceVariant(string|array $variant): static
 	{
 		$D = self::SERVICE_VARIANT_D;
 		$T = self::SERVICE_VARIANT_T;
@@ -410,7 +416,7 @@ class Model extends BaseModel
 		} else if (is_array($variant)) {
 			$selfPickup   = $variant['SELF_PICKUP'];
 			$selfDelivery = $variant['SELF_DELIVERY'];
-		
+
 			$this->fields['SERVICE_VARIANT'] = ''
 				. ($selfPickup   ? $T : $D)
 				. ($selfDelivery ? $T : $D)
@@ -425,7 +431,7 @@ class Model extends BaseModel
 	 *
 	 * @return array
 	 */
-	public function getServiceVariant()
+	public function getServiceVariant(): array
 	{
 		$D = self::SERVICE_VARIANT_D;
 		$T = self::SERVICE_VARIANT_T;
@@ -438,10 +444,10 @@ class Model extends BaseModel
 
 	/**
 	 * Возвращает флаг доставка от ТЕРМИНАЛА или ДВЕРИ
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function isSelfPickup()
+	public function isSelfPickup(): bool
 	{
 		$serviceVariant = $this->getServiceVariant();
 		return $serviceVariant['SELF_PICKUP'];
@@ -449,10 +455,10 @@ class Model extends BaseModel
 
 	/**
 	 * Возвращает флаг доставка до ТЕРМИНАЛА или ДВЕРИ
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function isSelfDelivery()
+	public function isSelfDelivery(): bool
 	{
 		$serviceVariant = $this->getServiceVariant();
 		return $serviceVariant['SELF_DELIVERY'];
@@ -463,7 +469,7 @@ class Model extends BaseModel
 	 *
 	 * @return string
 	 */
-	public function getOrderStatusText()
+	public function getOrderStatusText(): string
 	{
 		$statusList = static::StatusList();
 		$ret = $statusList[$this->orderStatus];
@@ -480,9 +486,9 @@ class Model extends BaseModel
 	 *
 	 * @param  bool $forced пересоздать ли экземпляр отгрузки
 	 *
-	 * @return array
+	 * @return array|false
 	 */
-	public function getTariffDelivery($forced = false)
+	public function getTariffDelivery(bool $forced = false): array|false
 	{
 		if ($this->serviceCode) {
 			return $this->getShipment($forced)->calculator()->calculateWithTariff($this->serviceCode, $this->currency);
@@ -494,9 +500,9 @@ class Model extends BaseModel
 	/**
 	 * Возвращает стоимость доставки в заказе
 	 *
-	 * @return float
+	 * @return float|false
 	 */
-	public function getActualPriceDelivery()
+	public function getActualPriceDelivery(): float|false
 	{
 		$tariff = $this->getTariffDelivery();
 
@@ -510,11 +516,11 @@ class Model extends BaseModel
 	/**
 	 * Сеттер для номера заказа, попутно устанавливаем номер отправления
 	 *
-	 * @param $orderNum
-	 * 
-	 * @return self
+	 * @param mixed $orderNum
+	 *
+	 * @return static
 	 */
-	public function setOrderNum($orderNum)
+	public function setOrderNum(mixed $orderNum): static
 	{
 		$this->fields['ORDER_NUM']         = $orderNum;
 		$this->fields['ORDER_DATE_CREATE'] = $orderNum ? date('Y-m-d H:i:s') : null;
@@ -524,13 +530,14 @@ class Model extends BaseModel
 
 	/**
 	 * Сеттер для статуса заказа
-	 * 
-	 * @param $orderStatus
-	 * @param $orderStatusDate
-	 * 
-	 * @return self
+	 *
+	 * @param string      $orderStatus
+	 * @param string|false $orderStatusDate
+	 * @param string      $errorMessage
+	 *
+	 * @return void
 	 */
-	public function setOrderStatus($orderStatus, $orderStatusDate = false, $errorMessage = '')
+	public function setOrderStatus(string $orderStatus, string|false $orderStatusDate = false, string $errorMessage = ''): void
 	{
 		if (empty($orderStatus)) {
 			return;
@@ -551,13 +558,15 @@ class Model extends BaseModel
 
 	/**
 	 * Устанавливает статус заказа по его коду
-	 * 
+	 *
 	 * @param int    $eventCode
 	 * @param string $eventTime
-	 * 
-	 * @return self
+	 * @param string $eventReason
+	 * @param array  $eventParams
+	 *
+	 * @return bool
 	 */
-	public function setOrderStatusByCode($eventCode, $eventTime, $eventReason = '', $eventParams = [])
+	public function setOrderStatusByCode(int $eventCode, string $eventTime, string $eventReason = '', array $eventParams = []): bool
 	{
 		$statuses = [
 			1001 => DpdOrder::STATUS_OFFER_CREATE,
@@ -616,15 +625,16 @@ class Model extends BaseModel
 			: $eventReason
 		;
 
-		return $this->setOrderStatus($status, $eventTime, $message);
+		$this->setOrderStatus($status, $eventTime, $message);
+		return true;
 	}
 
 	/**
 	 * Возвращает флаг новый заказ
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function isNew()
+	public function isNew(): bool
 	{
 		return $this->fields['ORDER_STATUS'] == DpdOrder::STATUS_NEW;
 	}
@@ -634,7 +644,7 @@ class Model extends BaseModel
 	 *
 	 * @return bool
 	 */
-	public function isCreated()
+	public function isCreated(): bool
 	{
 		return $this->fields['ORDER_STATUS'] != DpdOrder::STATUS_NEW
 			&& $this->fields['ORDER_STATUS'] != DpdOrder::STATUS_CANCEL
@@ -647,7 +657,7 @@ class Model extends BaseModel
 	 *
 	 * @return bool
 	 */
-	public function isDpdCreated()
+	public function isDpdCreated(): bool
 	{
 		return $this->isCreated() && !empty($this->fields['ORDER_NUM']);
 	}
@@ -655,9 +665,9 @@ class Model extends BaseModel
 	/**
 	 * Возвращает инстанс для работы с внешним заказом
 	 *
-	 * @return \Ipol\DPD\Order;
+	 * @return \Ipol\DPD\Order
 	 */
-	public function dpd()
+	public function dpd(): DpdOrder
 	{
 		return new DpdOrder($this);
 	}

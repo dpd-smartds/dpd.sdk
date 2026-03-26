@@ -2,14 +2,14 @@
 
 class SettingChecker
 {
-    protected static $instance;
+    protected static ?self $instance = null;
 
-    public static function getInstance()
+    public static function getInstance(): static
     {
         return self::$instance ?? self::$instance = new self();
     }
 
-    public function getTests()
+    public function getTests(): array
     {
         return [
             'version' => [
@@ -50,25 +50,25 @@ class SettingChecker
         ];
     }
 
-    public function getVersionValue()        { return phpversion(); }
-    public function testVersionValue()       { return version_compare(PHP_VERSION, '5.6') >= 0; }
+    public function getVersionValue(): string        { return phpversion(); }
+    public function testVersionValue(): bool         { return version_compare(PHP_VERSION, '5.6') >= 0; }
 
-    public function getExecutionTimeValue()  { return ini_get('max_execution_time'); }
-    public function testExecutionTimeValue() { return ini_get('max_execution_time') != ''; }
+    public function getExecutionTimeValue(): string  { return ini_get('max_execution_time'); }
+    public function testExecutionTimeValue(): bool   { return ini_get('max_execution_time') != ''; }
 
-    public function getMemoryLimitValue()        { return ini_get('memory_limit'); }
-    public function testMemoryLimitValue()       { return (int) ini_get('memory_limit') >= 512; }
+    public function getMemoryLimitValue(): string    { return ini_get('memory_limit'); }
+    public function testMemoryLimitValue(): bool     { return (int) ini_get('memory_limit') >= 512; }
 
-    public function getSocketTimeoutValue()  { return (int) ini_get('default_socket_timeout'); }
-    public function testSocketTimeoutValue() { return (int) ini_get('default_socket_timeout') >= 600; }
+    public function getSocketTimeoutValue(): int     { return (int) ini_get('default_socket_timeout'); }
+    public function testSocketTimeoutValue(): bool   { return (int) ini_get('default_socket_timeout') >= 600; }
 
-    public function getSoapValue()           { return class_exists('\SoapClient') && extension_loaded('soap') ? 'Да' : 'Нет'; }
-    public function testSoapValue()          { return class_exists('\SoapClient') && extension_loaded('soap'); }
+    public function getSoapValue(): string           { return class_exists('\SoapClient') && extension_loaded('soap') ? 'Да' : 'Нет'; }
+    public function testSoapValue(): bool            { return class_exists('\SoapClient') && extension_loaded('soap'); }
 
-    public function getExternalLinkValue()   { return simplexml_load_string(file_get_contents('https://ws.dpd.ru/services/calculator2?wsdl')) !== false ? 'Да' : 'Нет'; }
-    public function testExternalLinkValue()  { return simplexml_load_string(file_get_contents('https://ws.dpd.ru/services/calculator2?wsdl')) !== false; }
+    public function getExternalLinkValue(): string   { return simplexml_load_string(file_get_contents('https://ws.dpd.ru/services/calculator2?wsdl')) !== false ? 'Да' : 'Нет'; }
+    public function testExternalLinkValue(): bool    { return simplexml_load_string(file_get_contents('https://ws.dpd.ru/services/calculator2?wsdl')) !== false; }
 
-    public function getValue($testName)
+    public function getValue(string $testName): mixed
     {
         $method = 'get'. ucfirst($testName) .'Value';
 
@@ -78,7 +78,7 @@ class SettingChecker
         ;
     }
 
-    public function checkTest($testName)
+    public function checkTest(string $testName): ?bool
     {
         $method = 'test'. ucfirst($testName) .'Value';
 
@@ -88,7 +88,7 @@ class SettingChecker
         ;
     }
 
-    public function itOkay()
+    public function itOkay(): bool
     {
         $tests = $this->getTests();
 
@@ -101,7 +101,7 @@ class SettingChecker
         return true;
     }
 
-    public function print()
+    public function print(): string
     {
         $body = '';
 
@@ -119,7 +119,7 @@ class SettingChecker
                 . '</tr>'
             ;
         }
-        
+
         return str_replace('#BODY#', $body, file_get_contents(__DIR__ .'/../../data/server-settings.tpl.html'));
     }
 }

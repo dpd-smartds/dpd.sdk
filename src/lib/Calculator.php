@@ -3,6 +3,7 @@ namespace Ipol\DPD;
 
 use \Ipol\DPD\API\User\User as API;
 use \Ipol\DPD\API\User\UserInterface;
+use \Ipol\DPD\Config\ConfigInterface;
 use \Ipol\DPD\Currency\ConverterInterface;
 
 /**
@@ -10,20 +11,24 @@ use \Ipol\DPD\Currency\ConverterInterface;
  */
 class Calculator
 {
-	protected static $lastResult = false;
+	protected static array|false $lastResult = false;
 
-	protected $api;
+	protected UserInterface $api;
 
-	protected $shipment;
+	protected Shipment $shipment;
 
-	protected $currencyConverter;
+	protected ?ConverterInterface $currencyConverter = null;
+
+	protected ?string $defaultTariffCode = null;
+
+	protected int|float $minCostWhichUsedDefTariff = 0;
 
 	/**
 	 * Возвращает список поддерживаемых тарифов
 	 *
 	 * @return array
 	 */
-	public static function TariffList()
+	public static function TariffList(): array
 	{
 		return array(
 			"PCL" => "DPD Оптимум",
@@ -45,7 +50,7 @@ class Calculator
 	 *
 	 * @return array
 	 */
-	public function AllowedTariffList()
+	public function AllowedTariffList(): array
 	{
 		$disableTariffs = (array) $this->getConfig()->get('TARIFF_OFF');
 		$tariffs = array_diff_key(static::TariffList(), array_flip($disableTariffs));
@@ -66,22 +71,22 @@ class Calculator
 
 	/**
 	 * Возвращает последний расчет
-	 * 
-	 * @return array
+	 *
+	 * @return array|false
 	 */
-	public static function getLastResult()
+	public static function getLastResult(): array|false
 	{
 		return static::$lastResult;
 	}
 
 	/**
 	 * Конструктор
-	 * 
+	 *
 	 * @param \Ipol\DPD\Shipment               $shipment  отправление
-	 * @param \Ipol\DPD\API\User\UserInterface $api       инстанс API который будет использован в расчете,
+	 * @param \Ipol\DPD\API\User\UserInterface|null $api   инстанс API который будет использован в расчете,
 	 *                                                    по умолчанию будет взят из конфига
 	 */
-	public function __construct(Shipment $shipment, UserInterface $api = null)
+	public function __construct(Shipment $shipment, ?UserInterface $api = null)
 	{
 		$this->shipment                  = $shipment;
 		$this->api                       = $api ?: API::getInstanceByConfig($this->getConfig());
@@ -95,20 +100,22 @@ class Calculator
 
 	/**
 	 * Возвращает конфиг
+	 *
+	 * @return \Ipol\DPD\Config\ConfigInterface
 	 */
-	public function getConfig()
+	public function getConfig(): ConfigInterface
 	{
 		return $this->getShipment()->getConfig();
 	}
 
 	/**
 	 * Устанавливает конвертер валюты
-	 * 
+	 *
 	 * @param \Ipol\DPD\Currency\ConverterInterface $converter
-	 * 
-	 * @return self
+	 *
+	 * @return static
 	 */
-	public function setCurrencyConverter(ConverterInterface $converter)
+	public function setCurrencyConverter(ConverterInterface $converter): static
 	{
 		$this->currencyConverter = $converter;
 
@@ -117,23 +124,22 @@ class Calculator
 
 	/**
 	 * Возвращает конвертер валюты
-	 * 
-	 * @return \Ipol\DPD\Currency\ConverterInterface $converter
+	 *
+	 * @return \Ipol\DPD\Currency\ConverterInterface|null
 	 */
-	public function getCurrencyConverter()
+	public function getCurrencyConverter(): ?ConverterInterface
 	{
 		return $this->currencyConverter;
 	}
 
-
 	/**
 	 * Устанавливает посылку для расчета стоимости
-	 * 
+	 *
 	 * @param \Ipol\DPD\Shipment $shipment
-	 * 
-	 * @return self
+	 *
+	 * @return static
 	 */
-	public function setShipment(Shipment $shipment)
+	public function setShipment(Shipment $shipment): static
 	{
 		$this->shipment = $shipment;
 
@@ -141,11 +147,11 @@ class Calculator
 	}
 
 	/**
-	 * Возвращает посыдку для расчета стоимости
-	 * 
-	 * @return \Ipol\DPD\Shipment $shipment
+	 * Возвращает посылку для расчета стоимости
+	 *
+	 * @return \Ipol\DPD\Shipment
 	 */
-	public function getShipment()
+	public function getShipment(): Shipment
 	{
 		return $this->shipment;
 	}
@@ -153,13 +159,13 @@ class Calculator
 	/**
 	 * Устанавливает тариф и порог мин. стоимости доставки
 	 * при не достижении которого будет использован переданный тариф
-	 * 
-	 * @param string  $tariffCode
-	 * @param float   $minCostWhichUsedTariff
-	 * 
-	 * @return self
+	 *
+	 * @param string $tariffCode
+	 * @param float  $minCostWhichUsedTariff
+	 *
+	 * @return static
 	 */
-	public function setDefaultTariff($tariffCode, $minCostWhichUsedTariff = 0)
+	public function setDefaultTariff(string $tariffCode, int|float $minCostWhichUsedTariff = 0): static
 	{
 		$this->defaultTariffCode = $tariffCode;
 		$this->minCostWhichUsedDefTariff = $minCostWhichUsedTariff;
@@ -169,10 +175,10 @@ class Calculator
 
 	/**
 	 * Возвращает тариф по умолчанию
-	 * 
-	 * @return string
+	 *
+	 * @return string|null
 	 */
-	public function getDefaultTariff()
+	public function getDefaultTariff(): ?string
 	{
 		return $this->defaultTariffCode;
 	}
@@ -180,29 +186,29 @@ class Calculator
 	/**
 	 * Возвращает порог стоимости доставки при недостижении которого
 	 * будет использован тариф по умолчанию
-	 * 
+	 *
 	 * @return float
 	 */
-	public function getMinCostWhichUsedDefTariff()
+	public function getMinCostWhichUsedDefTariff(): int|float
 	{
 		return $this->minCostWhichUsedDefTariff;
 	}
 
 	/**
 	 * Расчитывает стоимость доставки.
-	 * 
+	 *
 	 * Возвращает оптимальный тариф доставки (минимальный по цене для клиента)
-	 * 
+	 *
 	 * При передачи параметра $currency и установки конвертера, стоимость будет
 	 * автоматически сконвертирована в переданную валюту
-	 * 
+	 *
 	 * @see setCurrencyConverter
-	 * 
-	 * @param string $currency валюта
-	 * 
-	 * @return array
+	 *
+	 * @param string|false $currency валюта
+	 *
+	 * @return array|false
 	 */
-	public function calculate($currency = false)
+	public function calculate(string|false $currency = false): array|false
 	{
 		if (!$this->getShipment()->isPossibileDelivery()) {
 			return false;
@@ -225,7 +231,12 @@ class Calculator
 		return self::$lastResult = $tariff;
 	}
 
-	public function calculateAll($currency = false)
+	/**
+	 * @param string|false $currency
+	 *
+	 * @return array|false
+	 */
+	public function calculateAll(string|false $currency = false): array|false
 	{
 		if (!$this->getShipment()->isPossibileDelivery()) {
 			return false;
@@ -253,15 +264,15 @@ class Calculator
 
 	/**
 	 * Расчитывает стоимость доставки с помощью конкретного тарифа
-	 * 
+	 *
 	 * Возвращает стоимость доставки c помощью указанного тарифа
-	 * 
-	 * @param  string $tariffCode код тарифа
-	 * @param  string $currency   валюта
-	 * 
-	 * @return array
+	 *
+	 * @param  string       $tariffCode код тарифа
+	 * @param  string|false $currency   валюта
+	 *
+	 * @return array|false
 	 */
-	public function calculateWithTariff($tariffCode, $currency = false)
+	public function calculateWithTariff(string $tariffCode, string|false $currency = false): array|false
 	{
 		if (!$this->getShipment()->isPossibileDelivery()) {
 			return false;
@@ -288,24 +299,22 @@ class Calculator
 	}
 
 	/**
-	 * Корректирует стоимость тарифа с учетом комиссии на наложенный платеж 
-	 * 
+	 * Корректирует стоимость тарифа с учетом комиссии на наложенный платеж
+	 *
 	 * @param  array $tariff
-	 * @param  int   $personTypeId
-	 * @param  int   $paySystemId
-	 * 
+	 *
 	 * @return array
 	 */
-	public function adjustTariffWithCommission($tariff)
+	public function adjustTariffWithCommission(array $tariff): array
 	{
 		$defaultPrice  = $this->getConfig()->get('DEFAULT_PRICE');
 
 		if (is_numeric($defaultPrice)) {
 			$tariff['COST'] = $defaultPrice;
 		} else {
-			$defaultPrice = explode('|', $defaultPrice);
+			$defaultPrice = explode('|', (string) $defaultPrice);
 
-			if (!empty($defaultPrice[0]) && is_numeric($defaultPrice[0]) && !$this->getShipment()->getSelfDelivery()) {	
+			if (!empty($defaultPrice[0]) && is_numeric($defaultPrice[0]) && !$this->getShipment()->getSelfDelivery()) {
 				$tariff['COST'] = $defaultPrice[0];
 			} elseif (!empty($defaultPrice[1]) && is_numeric($defaultPrice[1]) && $this->getShipment()->getSelfDelivery()) {
 				$tariff['COST'] = $defaultPrice[1];
@@ -336,10 +345,10 @@ class Calculator
 	 * Добавляет наценку на тариф
 	 *
 	 * @param array $tariff
-	 * 
+	 *
 	 * @return array
 	 */
-	public function adjustTariffWithMarkup($tariff)
+	public function adjustTariffWithMarkup(array $tariff): array
 	{
 		$markup = $this->getConfig()->get('MARKUP', ['VALUE' => 0, 'TYPE' => 'FIXED']);
 
@@ -364,10 +373,12 @@ class Calculator
 
 	/**
 	 * Возвращает параметры для передачи в API
-	 * 
+	 *
+	 * @param bool $calcByParcel
+	 *
 	 * @return array
 	 */
-	public function getServiceParmsArray($calcByParcel = false)
+	public function getServiceParmsArray(bool $calcByParcel = false): array
 	{
 		$ret = [
 			'PICKUP'         => $this->getShipment()->getSender(),
@@ -400,14 +411,15 @@ class Calculator
 
 	/**
 	 * Выполняет расчет через API
-	 * 
+	 *
 	 * Возвращает список тарифов и их стоимость с учетом используемых тарифов
-	 *  
-	 * @param  array $parms массив параметров для расчета
-	 * 
+	 *
+	 * @param  array $parms         массив параметров для расчета
+	 * @param  bool  $calcByParcel
+	 *
 	 * @return array
 	 */
-	public function getListFromService($parms, $calcByParcel = false)
+	public function getListFromService(array $parms, bool $calcByParcel = false): array
 	{
 		if (isset($parms['VOLUME']) && $parms['VOLUME'] <= 0) {
 			unset($parms['VOLUME']);
@@ -428,12 +440,12 @@ class Calculator
 
 	/**
 	 * Ищет оптимальный тариф среди списка
-	 * 
+	 *
 	 * @param  array $tariffs
-	 * 
+	 *
 	 * @return array
 	 */
-	protected function getActualTariff(array $tariffs)
+	protected function getActualTariff(array $tariffs): array
 	{
 		$defaultTariff = false;
 		$actualTariff  = reset($tariffs);
@@ -459,16 +471,16 @@ class Calculator
 
 	/**
 	 * Конвертирует стоимость доставки в указанную валюту
-	 * 
-	 * @param array  $tariff
-	 * @param string $currencyTo
-	 * 
+	 *
+	 * @param array        $tariff
+	 * @param string|false $currencyTo
+	 *
 	 * @return array
 	 */
-	protected function convertCurrency($tariff, $currencyTo)
+	protected function convertCurrency(array $tariff, string|false $currencyTo): array
 	{
 		$converter = $this->getCurrencyConverter();
-		
+
 		if ($converter) {
 			$currencyFrom = $this->api->getClientCurrency();
 			$currencyTo   = $currencyTo ?: $currencyFrom;

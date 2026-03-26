@@ -10,8 +10,8 @@ interface ServiceInterface
 {
     /**
      * Конструктор класса
-     * 
-     * @param \Ipol\DPD\API\User\UserInterface
+     *
+     * @param \Ipol\DPD\API\User\UserInterface $user
      */
     public function __construct(UserInterface $user);
 }

@@ -2,7 +2,7 @@
 namespace Ipol\DPD\API\User;
 
 use \Ipol\DPD\Config\ConfigInterface;
-use \Ipol\DPD\Config\Config;
+use \Ipol\DPD\API\Client\ClientInterface;
 
 /**
  * Класс реализует доступ к метода API
@@ -10,9 +10,9 @@ use \Ipol\DPD\Config\Config;
 class User implements UserInterface
 {
 	/**
-	 * @var array
+	 * @var array<string, string>
 	 */
-	public static $classmap = array(
+	public static array $classmap = array(
 		'geography'      => '\\Ipol\\DPD\\API\\Service\\Geography',
 		'geography_old'  => '\\Ipol\\DPD\\API\\Service\\GeographyOld',
 		'calculator'     => '\\Ipol\\DPD\\API\\Service\\Calculator',
@@ -24,25 +24,31 @@ class User implements UserInterface
 	);
 
 	/**
-	 * @var self
+	 * @var array<string, static>
 	 */
-	protected static $instances = [];
+	protected static array $instances = [];
 
 	/**
-	 * @var array
+	 * @var array<string, ClientInterface>
 	 */
-	protected $services = [];
+	protected array $services = [];
+
+	protected string $clientNumber;
+	protected string $secretKey;
+	protected bool $testMode;
+	protected string|false $currency;
 
 	/**
 	 * Проверяет наличие данных авторизации к аккаунту
-	 * 
-	 * @param  string  $account
-	 * @return boolean
+	 *
+	 * @param  ConfigInterface $config
+	 * @param  string|false    $account
+	 * @return bool
 	 */
-	public static function isActiveAccount(ConfigInterface $config, $account = false)
+	public static function isActiveAccount(ConfigInterface $config, string|false $account = false): bool
 	{
-		$testMode       = $config->get('IS_TEST');
-		
+		$testMode = $config->get('IS_TEST');
+
 		$accountLang = $account !== false ? $account : $config->get('API_DEF_COUNTRY');
 		$accountLang = $accountLang == 'RU' ? '' : $accountLang;
 
@@ -56,15 +62,15 @@ class User implements UserInterface
 
 		return $clientNumber && $clientKey;
 	}
-	
+
 	/**
 	 * Возвращает инстанс класса по псевдониму
-	 * 
+	 *
 	 * @param string $alias
-	 * 
-	 * @return \Ipol\DPD\User\UserInterface
+	 *
+	 * @return static|false
 	 */
-	public static function getInstanceByAlias($alias)
+	public static function getInstanceByAlias(string $alias): static|false
 	{
 		if (isset(static::$instances[$alias])) {
 			return static::$instances[$alias];
@@ -72,29 +78,32 @@ class User implements UserInterface
 
 		return false;
 	}
-    
+
     /**
 	 * Возвращает инстанс класса с параметрами доступа указанными в настройках
-	 * 
-	 * @return \Ipol\DPD\User\UserInterface
+	 *
+	 * @param  ConfigInterface $config
+	 * @param  string|false    $account
+	 *
+	 * @return static
 	 */
-	public static function getInstanceByConfig(ConfigInterface $config, $account = false)
+	public static function getInstanceByConfig(ConfigInterface $config, string|false $account = false): static
 	{
 		$accountLang = $account !== false ? $account : $config->get('API_DEF_COUNTRY');
         $accountLang = $accountLang == 'RU' ? '' : $accountLang;
-        
-		$testMode       = $config->get('IS_TEST');
+
+		$testMode = $config->get('IS_TEST');
 
 		if ($testMode) {
 			$clientNumber = $config->get(trim('KLIENT_NUMBER_TEST_'. $accountLang, '_'));
 			$clientKey    = $config->get(trim('KLIENT_KEY_TEST_'. $accountLang, '_'));
 		} else {
-			$clientNumber   = $config->get(trim('KLIENT_NUMBER_'. $accountLang, '_'));
-			$clientKey      = $config->get(trim('KLIENT_KEY_'. $accountLang, '_'));
+			$clientNumber = $config->get(trim('KLIENT_NUMBER_'. $accountLang, '_'));
+			$clientKey    = $config->get(trim('KLIENT_KEY_'. $accountLang, '_'));
 		}
 
-		$currency       = $config->get(trim('KLIENT_CURRENCY_'. $accountLang, '_'), 'RUB');
-		$alias          = md5($clientNumber . $clientKey . $testMode);
+		$currency = $config->get(trim('KLIENT_CURRENCY_'. $accountLang, '_'), 'RUB');
+		$alias    = md5($clientNumber . $clientKey . $testMode);
 
 		if (isset(static::$instances[$alias])) {
 			return static::$instances[$alias];
@@ -103,23 +112,18 @@ class User implements UserInterface
 		return new static($clientNumber, $clientKey, $testMode, $currency);
 	}
 
-	protected $clientNumber;
-	protected $secretKey;
-	protected $testMode;
-	protected $currency;
-
 	/**
-	 * @param string  $clientNumber номер клиента
-	 * @param string  $secretKey    ключ доступа к API
-	 * @param boolean $testMode     тестовый режим
-	 * @param string  $currency     используемая валюта в API
-	 * @param string  $alias        псевдоним под которым зарегистрируется текущий инстанс
+	 * @param string       $clientNumber номер клиента
+	 * @param string       $secretKey    ключ доступа к API
+	 * @param bool         $testMode     тестовый режим
+	 * @param string|false $currency     используемая валюта в API
+	 * @param string|false $alias        псевдоним под которым зарегистрируется текущий инстанс
 	 */
-	public function __construct($clientNumber, $secretKey, $testMode = false, $currency = false, $alias = false)
+	public function __construct(string $clientNumber, string $secretKey, bool $testMode = false, string|false $currency = false, string|false $alias = false)
 	{
 		$this->clientNumber        = $clientNumber;
 		$this->secretKey           = $secretKey;
-		$this->testMode            = (bool) $testMode;
+		$this->testMode            = $testMode;
 		$this->currency            = $currency;
 
 		$alias = $alias ?: md5($clientNumber . $secretKey . $testMode);
@@ -128,52 +132,52 @@ class User implements UserInterface
 
 	/**
 	 * Возвращает номер клиента DPD
-	 * 
+	 *
 	 * @return string
 	 */
-	public function getClientNumber()
+	public function getClientNumber(): string
 	{
 		return $this->clientNumber;
 	}
 
 	/**
 	 * Возвращает токен авторизации DPD
-	 * 
+	 *
 	 * @return string
 	 */
-	public function getSecretKey()
+	public function getSecretKey(): string
 	{
 		return $this->secretKey;
 	}
 
 	/**
 	 * Проверяет включен ли режим тестирования
-	 * 
-	 * @return boolean
+	 *
+	 * @return bool
 	 */
-	public function isTestMode()
+	public function isTestMode(): bool
 	{
-		return (bool) $this->testMode;
+		return $this->testMode;
 	}
 
 	/**
 	 * Возвращает валюту аккаунта
-	 * 
+	 *
 	 * @return string
 	 */
-	public function getClientCurrency()
+	public function getClientCurrency(): string
 	{
-		return $this->currency;
+		return (string) $this->currency;
 	}
 
 	/**
 	 * Возвращает конкретную службу API
-	 * 
+	 *
 	 * @param  string $serviceName имя службы
-	 * 
-	 * @return \Ipol\API\Service\ServiceInterface
+	 *
+	 * @return ClientInterface
 	 */
-	public function getService($serviceName)
+	public function getService(string $serviceName): mixed
 	{
 		if (isset(static::$classmap[$serviceName])) {
 			if (isset($this->services[$serviceName])) {
@@ -188,12 +192,12 @@ class User implements UserInterface
 
 	/**
 	 * Конвертирует переданный uri в соответствии с тестовым режимом
-	 * 
+	 *
 	 * @param string $uri
-	 * 
+	 *
 	 * @return string
 	 */
-	public function resolveWsdl($uri)
+	public function resolveWsdl(string $uri): string
 	{
 		if ($this->testMode) {
 			return str_replace('ws.dpd.ru', 'wstest.dpd.ru', $uri);

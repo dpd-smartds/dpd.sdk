@@ -8,41 +8,45 @@ interface UserInterface
 {
     /**
      * Возвращает номер клиента
-     * 
+     *
      * @return string
      */
-    public function getClientNumber();
+    public function getClientNumber(): string;
 
     /**
      * Возвращает ключ авторизации к API
-     * 
+     *
      * @return string
      */
-    public function getSecretKey();
+    public function getSecretKey(): string;
 
     /**
      * Возвращает включен ли тестовый режим
-     * 
-     * @return boolean
+     *
+     * @return bool
      */
-    public function isTestMode();
+    public function isTestMode(): bool;
 
     /**
      * Возвращает валюту аккаунта
-     * 
+     *
      * @return string
      */
-    public function getClientCurrency();
+    public function getClientCurrency(): string;
 
     /**
      * Возвращает сервис для работы со службой по ее имени
-     * 
-     * @return string
+     *
+     * @param string $serviceName
+     * @return \Ipol\DPD\API\Client\ClientInterface
      */
-    public function getService($serviceName);
+    public function getService(string $serviceName): mixed;
 
     /**
      * Корректирует адрес wdsl
+     *
+     * @param string $uri
+     * @return string
      */
-    public function resolveWsdl($uri);
+    public function resolveWsdl(string $uri): string;
 }

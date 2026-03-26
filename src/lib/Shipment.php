@@ -12,50 +12,54 @@ use Ipol\DPD\Currency\ConverterInterface;
  */
 class Shipment
 {
-	protected $config;
+	protected ConfigInterface $config;
 
-	protected $selfPickup;
+	protected bool $selfPickup;
 
-	protected $selfDelivery;
+	protected bool $selfDelivery;
 
-	protected $declaredValue;
+	protected bool $declaredValue;
 
-	protected $orderItems = array();
+	protected ?array $locationFrom = null;
 
-	protected $orderItemsPrice = 0;
+	protected ?array $locationTo = null;
 
-	protected $orderItemsCurrency = '';
+	protected array $orderItems = array();
 
-	protected $dimensions = array();
+	protected float $orderItemsPrice = 0;
 
-	protected $paymentMethod = array(
+	protected string $orderItemsCurrency = '';
+
+	protected array $dimensions = array();
+
+	protected array $paymentMethod = array(
 		'PERSONE_TYPE_ID' => null,
 		'PAY_SYSTEM_ID'   => null,
 	);
 
-	protected $currencyConverter;
+	protected ?ConverterInterface $currencyConverter = null;
 
 	/**
 	 * Конструктор класса
-	 * 
+	 *
 	 * @param \Ipol\DPD\Config\ConfigInterface $config
 	 */
 	public function __construct(ConfigInterface $config)
 	{
 		$this->config        = $config;
 		$this->selfDelivery  = true;
-		$this->selfPickup    = $this->getConfig()->get('SELF_PICKUP', true);
-		$this->declaredValue = $this->getConfig()->get('DECLARED_VALUE', true);
+		$this->selfPickup    = (bool) $this->getConfig()->get('SELF_PICKUP', true);
+		$this->declaredValue = (bool) $this->getConfig()->get('DECLARED_VALUE', true);
 	}
 
 	/**
 	 * Устанавливает конфиг для работы
-	 * 
+	 *
 	 * @param \Ipol\DPD\Config\ConfigInterface $config
-	 * 
-	 * @return self
+	 *
+	 * @return static
 	 */
-	public function setConfig(ConfigInterface $config)
+	public function setConfig(ConfigInterface $config): static
 	{
 		$this->config = $config;
 
@@ -64,37 +68,37 @@ class Shipment
 
 	/**
 	 * Возвращает конфиг
-	 * 
+	 *
 	 * @return \Ipol\DPD\Config\ConfigInterface
 	 */
-	public function getConfig()
+	public function getConfig(): ConfigInterface
 	{
 		return $this->config;
 	}
 
 	/**
 	 * Возвращает инстанс для работы с БД
-	 * 
+	 *
 	 * @return \Ipol\DPD\DB\ConnectionInterface
 	 */
-	public function getDB()
+	public function getDB(): \Ipol\DPD\DB\ConnectionInterface
 	{
 		return DB::getInstance($this->config);
 	}
 
 	/**
 	 * Устанавливает местоположение отправителя
-	 * 
-	 * @param mixed $country
+	 *
+	 * @param mixed        $country
 	 *               - Если передан массив, считается что это распознанное местоположение
 	 *               - Если передано число, считается что это ID местоположения
-	 *               - В противном случае это название страны 
-	 * @param string $region
-	 * @param string $city
+	 *               - В противном случае это название страны
+	 * @param string|false $region
+	 * @param string|false $city
 	 *
-	 * @return self
+	 * @return static
 	 */
-	public function setSender($country, $region = false, $city = false)
+	public function setSender(mixed $country, string|false $region = false, string|false $city = false): static
 	{
 		if (is_array($country)) {
 			$this->locationFrom = $country;
@@ -109,28 +113,28 @@ class Shipment
 
 	/**
 	 * Возвращает местоположение отправителя
-	 * 
-	 * @return array
+	 *
+	 * @return array|null
 	 */
-	public function getSender()
+	public function getSender(): ?array
 	{
 		return $this->locationFrom;
 	}
 
 	/**
-	 * Устанавливает местоположение отправителя
-	 * 
-	 * @param mixed $country
+	 * Устанавливает местоположение получателя
+	 *
+	 * @param mixed        $country
 	 *               - Если передан массив, считается что это распознанное местоположение
 	 *               - Если передано число, считается что это ID местоположения
-	 *               - В противном случае это название страны 
-	 * @param string $region
-	 * @param string $city
+	 *               - В противном случае это название страны
+	 * @param string|false $region
+	 * @param string|false $city
 	 *
-	 * @return self
+	 * @return static
 	 */
-	public function setReceiver($country, $region = false, $city = false)
-	{		
+	public function setReceiver(mixed $country, string|false $region = false, string|false $city = false): static
+	{
 		if (is_array($country)) {
 			$this->locationTo = $country;
 		} elseif (is_numeric($country)) {
@@ -144,10 +148,10 @@ class Shipment
 
 	/**
 	 * Возвращает местоположение получателя
-	 * 
-	 * @return array
+	 *
+	 * @return array|null
 	 */
-	public function getReceiver()
+	public function getReceiver(): ?array
 	{
 		return $this->locationTo;
 	}
@@ -156,10 +160,12 @@ class Shipment
 	 * Устанавливает от куда будут забирать посылку
 	 * true  - от терминала
 	 * false - от двери
-	 * 
+	 *
 	 * @param bool $selfPickup
+	 *
+	 * @return static
 	 */
-	public function setSelfPickup($selfPickup)
+	public function setSelfPickup(bool $selfPickup): static
 	{
 		$this->selfPickup = $selfPickup;
 
@@ -168,10 +174,10 @@ class Shipment
 
 	/**
 	 * Возвращает флаг от куда будут забирать посылку
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function getSelfPickup()
+	public function getSelfPickup(): bool
 	{
 		return $this->selfPickup;
 	}
@@ -180,12 +186,12 @@ class Shipment
 	 * Устанавливает до чего будут доставлять посылку
 	 * true  - до терминала
 	 * false - до двери
-	 * 
+	 *
 	 * @param bool $selfDelivery
-	 * 
-	 * @return bool
+	 *
+	 * @return static
 	 */
-	public function setSelfDelivery($selfDelivery)
+	public function setSelfDelivery(bool $selfDelivery): static
 	{
 		$this->selfDelivery = $selfDelivery;
 
@@ -194,20 +200,22 @@ class Shipment
 
 	/**
 	 * Возвращает флаг до чего будут доставлять посылку
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function getSelfDelivery()
+	public function getSelfDelivery(): bool
 	{
 		return $this->selfDelivery;
 	}
 
 	/**
 	 * Устанавливает флаг - использовать ли объявленную ценность груза
-	 * 
+	 *
 	 * @param bool $declaredValue
+	 *
+	 * @return static
 	 */
-	public function setDeclaredValue($declaredValue)
+	public function setDeclaredValue(bool $declaredValue): static
 	{
 		$this->declaredValue = $declaredValue;
 
@@ -216,17 +224,17 @@ class Shipment
 
 	/**
 	 * Возвращает флаг - использовать ли объявленную ценность груза
-	 * 
-	 * @param bool $declaredValue
+	 *
+	 * @return bool
 	 */
-	public function getDeclaredValue()
+	public function getDeclaredValue(): bool
 	{
 		return $this->declaredValue;
 	}
 
 	/**
 	 * Устанавливает список товаров для доставки
-	 * 
+	 *
 	 * $items = [
 	 * 	productId => [
 	 * 		NAME     => Название товара
@@ -240,18 +248,20 @@ class Shipment
 	 *			'HEIGHT' => высота, мм,
 	 * 		]
 	 * 	],
-	 * 
+	 *
 	 * 	...
 	 * ]
-	 * 
-	 * @param array   $items             список товаров
-	 * @param integer $itemsPrice        стоимость товаров входящих в отправку
-	 * @param array   $defaultDimensions массив с габаритами по умолчанию
+	 *
+	 * @param array      $items             список товаров
+	 * @param float|null $itemsPrice        стоимость товаров входящих в отправку
+	 * @param array      $defaultDimensions массив с габаритами по умолчанию
+	 *
+	 * @return static
 	 */
-	public function setItems($items, $itemsPrice = null, $defaultDimensions = array())
+	public function setItems(array $items, ?float $itemsPrice = null, array $defaultDimensions = array()): static
 	{
-		$this->orderItems         = (array) $items;
-		$this->orderItemsPrice    = $itemsPrice != null 
+		$this->orderItems         = $items;
+		$this->orderItemsPrice    = $itemsPrice !== null
 			? $itemsPrice
 			: array_reduce($this->orderItems, function($ret, $item) {
 				return $ret + $item['PRICE'] * $item['QUANTITY'];
@@ -264,41 +274,46 @@ class Shipment
 
 	/**
 	 * Возвращает список товаров в отправке
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getItems()
+	public function getItems(): array
 	{
 		return $this->orderItems;
 	}
 
 	/**
 	 * Возвращает стоимость товаров входящих в отправку
-	 * 
+	 *
 	 * @return float
 	 */
-	public function getPrice()
+	public function getPrice(): float
 	{
 		return $this->orderItemsPrice;
 	}
 
 	/**
 	 * Устанавливает стоимость товаров входящих в отправку
-	 * 
-	 * @return float
+	 *
+	 * @param float|int $price
+	 *
+	 * @return static
 	 */
-	public function setPrice($price)
+	public function setPrice(float|int $price): static
 	{
-		$this->orderItemsPrice = $price;
+		$this->orderItemsPrice = (float) $price;
 
 		return $this;
 	}
 
 	/**
 	 * Устанавливает валюту товаров в посылке
-	 * 
+	 *
+	 * @param string $currency
+	 *
+	 * @return static
 	 */
-	public function setCurrency($currency)
+	public function setCurrency(string $currency): static
 	{
 		$this->orderItemsCurrency = $currency;
 
@@ -307,33 +322,33 @@ class Shipment
 
 	/**
 	 * Возвращает валюту товаров в посылке
-	 * 
-	 * @return ;
+	 *
+	 * @return string
 	 */
-	public function getCurrency()
+	public function getCurrency(): string
 	{
 		return $this->orderItemsCurrency;
 	}
 
 	/**
 	 * Возвращает габариты посылки
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getDimensions()
+	public function getDimensions(): array
 	{
 		return $this->dimensions;
 	}
 
 	/**
 	 * Устанавливает габариты заказа
-	 * 
+	 *
 	 * @param float $width
 	 * @param float $height
 	 * @param float $length
 	 * @param float $weight
 	 */
-	public function setDimensions($width, $height, $length, $weight)
+	public function setDimensions(float $width, float $height, float $length, float $weight): void
 	{
 		$this->dimensions['WIDTH']  = $width;
 		$this->dimensions['HEIGHT'] = $height;
@@ -343,20 +358,22 @@ class Shipment
 
 	/**
 	 * Возвращает ширину посылки, см
-	 * 
+	 *
 	 * @return float
 	 */
-	public function getWidth()
+	public function getWidth(): float
 	{
 		return $this->dimensions['WIDTH'];
 	}
 
 	/**
 	 * Устанавливает ширину посылки, см
-	 * 
+	 *
 	 * @param float $width
+	 *
+	 * @return static
 	 */
-	public function setWidth($width)
+	public function setWidth(float $width): static
 	{
 		$this->dimensions['WIDTH'] = $width;
 
@@ -365,20 +382,22 @@ class Shipment
 
 	/**
 	 * Возвращает высоту посылки, см
-	 * 
+	 *
 	 * @return float
 	 */
-	public function getHeight()
+	public function getHeight(): float
 	{
 		return $this->dimensions['HEIGHT'];
 	}
 
 	/**
 	 * Устанавливает высоту посылки, см
-	 * 
+	 *
 	 * @param float $height
+	 *
+	 * @return static
 	 */
-	public function setHeight($height)
+	public function setHeight(float $height): static
 	{
 		$this->dimensions['HEIGHT'] = $height;
 
@@ -387,20 +406,22 @@ class Shipment
 
 	/**
 	 * Возвращает длинну посылки, см
-	 * 
+	 *
 	 * @return float
 	 */
-	public function getLength()
+	public function getLength(): float
 	{
 		return $this->dimensions['LENGTH'];
 	}
 
 	/**
 	 * Устанавливает длину посылки, см
-	 * 
+	 *
 	 * @param float $length
+	 *
+	 * @return static
 	 */
-	public function setLength($length)
+	public function setLength(float $length): static
 	{
 		$this->dimensions['LENGTH'] = $length;
 
@@ -409,20 +430,22 @@ class Shipment
 
 	/**
 	 * Возвращает вес отправки, кг
-	 * 
+	 *
 	 * @return float
 	 */
-	public function getWeight()
+	public function getWeight(): float
 	{
 		return $this->dimensions['WEIGHT'];
 	}
 
 	/**
 	 * Устанавливает вес отправки, кг
-	 * 
+	 *
 	 * @param float $weight
+	 *
+	 * @return static
 	 */
-	public function setWeight($weight)
+	public function setWeight(float $weight): static
 	{
 		$this->dimensions['WEIGHT'] = $weight;
 
@@ -431,10 +454,10 @@ class Shipment
 
 	/**
 	 * Возвращает объем отправки, м3
-	 * 
+	 *
 	 * @return float
 	 */
-	public function getVolume()
+	public function getVolume(): float
 	{
 		$volume = $this->dimensions['WIDTH'] * $this->dimensions['HEIGHT'] * $this->dimensions['LENGTH'];
 
@@ -443,26 +466,28 @@ class Shipment
 
 	/**
 	 * Устанавливает способ оплаты
-	 * 
-	 * @param int $personTypeId
-	 * @param int $paySystemId
+	 *
+	 * @param mixed $personTypeId
+	 * @param mixed $paySystemId
+	 *
+	 * @return static
 	 */
-	public function setPaymentMethod($personTypeId, $paySystemId)
+	public function setPaymentMethod(mixed $personTypeId, mixed $paySystemId): static
 	{
 		$this->paymentMethod = array(
 			'PERSONE_TYPE_ID' => $personTypeId,
 			'PAY_SYSTEM_ID'   => $paySystemId,
-		);	
+		);
 
 		return $this;
 	}
 
 	/**
 	 * Возвращает способ оплаты
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getPaymentMethod()
+	public function getPaymentMethod(): array
 	{
 		return $this->paymentMethod;
 	}
@@ -470,9 +495,9 @@ class Shipment
 	/**
 	 * Проверяет возможность осуществления доставки
 	 *
-	 * @return  bool
+	 * @return bool
 	 */
-	public function isPossibileDelivery()
+	public function isPossibileDelivery(): bool
 	{
 		return $this->locationFrom && $this->locationTo;
 	}
@@ -480,11 +505,11 @@ class Shipment
 	/**
 	 * Проверяет возможность осуществления доставки до ПВЗ
 	 *
-	 * @param bool $isPaymentOnDelivery будет ли использоваться наложенный платеж
-	 * 
-	 * @return  bool
+	 * @param bool|null $isPaymentOnDelivery будет ли использоваться наложенный платеж
+	 *
+	 * @return bool
 	 */
-	public function isPossibileSelfDelivery($isPaymentOnDelivery = null)
+	public function isPossibileSelfDelivery(?bool $isPaymentOnDelivery = null): bool
 	{
 		if (!$this->isPossibileDelivery()) {
 			return false;
@@ -518,10 +543,10 @@ class Shipment
 	/**
 	 * Проверяет будет ли использован наложенный платеж
 	 * Проверка происходит на основе данных указаных в конфиге, поля COMMISSION_NPP_*
-	 * 
+	 *
 	 * @return bool
 	 */
-	public function isPaymentOnDelivery()
+	public function isPaymentOnDelivery(): bool
 	{
 		$locationTo = $this->getReceiver();
 		if (!User::isActiveAccount($this->getConfig(), $locationTo['COUNTRY_CODE'])) {
@@ -540,20 +565,20 @@ class Shipment
 				&& $useDefault[$payment['PERSONE_TYPE_ID']]
 			;
 		}
-		
+
 		$arPaymentIds = $this->getConfig()->get('COMMISSION_NPP_PAYMENT', [], $payment['PERSONE_TYPE_ID']);
-		
+
 		return in_array($payment['PAY_SYSTEM_ID'], $arPaymentIds);
 	}
 
 	/**
 	 * Устанавливает конвертер валюты
-	 * 
+	 *
 	 * @param \Ipol\DPD\Currency\ConverterInterface $converter
-	 * 
-	 * @return self
+	 *
+	 * @return static
 	 */
-	public function setCurrencyConverter(ConverterInterface $converter)
+	public function setCurrencyConverter(ConverterInterface $converter): static
 	{
 		$this->currencyConverter = $converter;
 
@@ -562,35 +587,35 @@ class Shipment
 
 	/**
 	 * Возвращает конвертер валюты
-	 * 
-	 * @return \Ipol\DPD\Currency\ConverterInterface $converter
+	 *
+	 * @return \Ipol\DPD\Currency\ConverterInterface|null
 	 */
-	public function getCurrencyConverter()
+	public function getCurrencyConverter(): ?ConverterInterface
 	{
 		return $this->currencyConverter;
 	}
 
 	/**
 	 * Возвращает калькулятор для расчета стоимости доставки посылки
-	 * 
-	 * @param \Ipol\DPD\API\User\UserInterface $api
-	 * 
+	 *
+	 * @param \Ipol\DPD\API\User\User|null $api
+	 *
 	 * @return \Ipol\DPD\Calculator
 	 */
-	public function calculator(User $api = null)
+	public function calculator(?User $api = null): Calculator
 	{
 		return new Calculator($this, $api);
 	}
 
 	/**
 	 * Вычисляет суммарный вес и объем товаров в заказе
-	 * 
+	 *
 	 * @param  array $items             список товаров
 	 * @param  array $defaultDimensions габариты по умолчанию, если не переданы беруться из настроек модуля
-	 * 
+	 *
 	 * @return array
 	 */
-	protected function calcShipmentDimensions(&$items, $defaultDimensions = array())
+	protected function calcShipmentDimensions(array &$items, array $defaultDimensions = array()): array
 	{
 		$defaultDimensions = $defaultDimensions ?: array(
 			'WEIGHT' => $this->getConfig()->get('WEIGHT'),
@@ -623,7 +648,7 @@ class Shipment
 				$item['WEIGHT']               = $item['WEIGHT']               ?: ($useByItem ? $defaultDimensions['WEIGHT'] : 0);
 
 				$needCheckWeight = $needCheckWeight || $item['WEIGHT'] <= 0;
-				$needCheckVolume = $needCheckDimensions || !($item['DIMENSIONS']['WIDTH'] && $item['DIMENSIONS']['HEIGHT'] && $item['DIMENSIONS']['LENGTH']);	
+				$needCheckVolume = $needCheckDimensions || !($item['DIMENSIONS']['WIDTH'] && $item['DIMENSIONS']['HEIGHT'] && $item['DIMENSIONS']['LENGTH']);
 			}
 		} else {
 			$needCheckWeight = true;
@@ -663,15 +688,15 @@ class Shipment
 
 	/**
 	 * Суммирует габариты товара с учетом его кол-ва
-	 * 
-	 * @param  $width
-	 * @param  $height
-	 * @param  $length
-	 * @param  $quantity
-	 * 
+	 *
+	 * @param  float|int $width
+	 * @param  float|int $height
+	 * @param  float|int $length
+	 * @param  int       $quantity
+	 *
 	 * @return array
 	 */
-	protected function calcItemDimensionWithQuantity($width, $height, $length, $quantity)
+	protected function calcItemDimensionWithQuantity(float|int $width, float|int $height, float|int $length, int $quantity): array
 	{
 		$ar = array($width, $height, $length);
 		$qty = $quantity;
@@ -705,7 +730,7 @@ class Shipment
 				}
 			}
 		}
-		
+
 		return array(
 			'X' => $x1 * $ar[0],
 			'Y' => $y1 * $ar[1],
@@ -715,11 +740,12 @@ class Shipment
 
 	/**
 	 * Расчитывает суммарные габариты посылки
-	 * 
+	 *
 	 * @param  array $items список товаров
+	 *
 	 * @return array
 	 */
-	protected function sumDimensions($items)
+	protected function sumDimensions(array $items): array
 	{
 		$ret = array(
 			'WEIGHT' => 0,
@@ -742,7 +768,7 @@ class Shipment
 		}
 
 		$n = count($a);
-		if ($n <= 0) { 
+		if ($n <= 0) {
 			return $ret;
 		}
 
@@ -782,7 +808,7 @@ class Shipment
 				$a[$i3]['X'] = $a[$i3-1]['X'];
 			}
 
-			if ($a[$i3-1]['Y'] > $a[$i3]['Y']) { 
+			if ($a[$i3-1]['Y'] > $a[$i3]['Y']) {
 				$a[$i3]['Y'] = $a[$i3-1]['Y'];
 			}
 
@@ -797,4 +823,4 @@ class Shipment
 			'VOLUME' => $width * $height * $length,
 		));
 	}
-} 
+}

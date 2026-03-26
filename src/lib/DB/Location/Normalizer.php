@@ -5,17 +5,17 @@ namespace Ipol\DPD\DB\Location;
  * Класс обеспечивающий приведение различных адресов к единой форме
  */
 class Normalizer
-{      
+{
     /**
      * Возвращает нормализованную информацию о нас. пункте
-     * 
+     *
      * @param string $country  Название страны
      * @param string $region   Название региона
      * @param string $locality Название населенного пункта
-     * 
+     *
      * @return array
      */
-    public function normilize($country, $region, $locality)
+    public function normilize(string $country, string $region, string $locality): array
     {
         return array_merge(
             $country  = $this->normilizeCountry($country),
@@ -26,12 +26,12 @@ class Normalizer
 
     /**
      * Возвращает информацию о стране
-     * 
+     *
      * @param string $country  Название страны
-     * 
+     *
      * @return array
      */
-    public function normilizeCountry($country)
+    public function normilizeCountry(string $country): array
     {
         return [
             'COUNTRY_NAME' => $country,
@@ -41,13 +41,13 @@ class Normalizer
 
     /**
      * Возвращает информацию о регионе
-     * 
+     *
      * @param string $region
      * @param array  $country
-     * 
+     *
      * @return array
      */
-    public function normilizeRegion($region, $country)
+    public function normilizeRegion(string $region, array $country): array
     {
         $data = explode(', ', $region);
         $subregion = '';
@@ -58,7 +58,7 @@ class Normalizer
                 : array_shift($data)
             ;
 
-            $subregion = implode(', ', array_map(function($string) {
+            $subregion = implode(', ', array_map(function(string $string): string {
                 $this->trimAbbr($string, $this->getSubregionAbbrList());
                 return $string;
             }, $data));
@@ -78,13 +78,13 @@ class Normalizer
 
     /**
      * Возвращает нормализованную информацию о нас. пункте
-     * 
+     *
      * @param string $city
      * @param array  $region
-     * 
+     *
      * @return array
      */
-    public function normilizeCity($city, $region)
+    public function normilizeCity(string $city, array $region): array
     {
         $abbr = $this->trimAbbr($city, array_merge(
             $this->getCityAbbrList(),
@@ -102,19 +102,19 @@ class Normalizer
 
     /**
      * Объединяет города аналоги в один город
-     * 
+     *
      * @param string $city
      * @param array  $region
-     * 
+     *
      * @return string
      */
-    public function checkAnalog($city, $region)
+    public function checkAnalog(string $city, array $region): string
     {
         $regionLower = mb_strtolower($region['REGION_NAME'], 'UTF-8');
         $cityLower   = mb_strtolower($city, 'UTF-8');
 
         foreach ($this->getCityAnalogs() as $analog => $analogs) {
-            if (isset($analogs[$cityLower]) 
+            if (isset($analogs[$cityLower])
                 && in_array($regionLower, $analogs[$cityLower])
             ) {
                 return $analog;
@@ -126,23 +126,23 @@ class Normalizer
 
     /**
      * Удаляет из строки аббревиатуру и возвращает ее
-     * 
+     *
      * @param string $string
      * @param array  $abbrList
-     * 
-     * @return string|false
+     *
+     * @return string|null
      */
-    protected function trimAbbr(&$string, $abbrList)
+    protected function trimAbbr(string &$string, array $abbrList): ?string
 	{
-        usort($abbrList, function($a, $b) {
+        usort($abbrList, function(string $a, string $b): int {
             return mb_strlen($b, 'UTF-8') - mb_strlen($a, 'UTF-8');
-        });       
+        });
 
         foreach ($abbrList as $abbr) {
             $abbr       = trim($abbr);
             $abbrRegexp = '~\b'. preg_quote($abbr) .'\b~sUui';
 
-            if (preg_match($abbrRegexp, (string) $string)) {
+            if (preg_match($abbrRegexp, $string)) {
                 $string = preg_replace($abbrRegexp, '', $string);
 
                 $string = trim($string, ' .');
@@ -155,13 +155,13 @@ class Normalizer
 
         return null;
     }
-    
+
     /**
      * Возвращает список стран
-     * 
+     *
      * @return array
      */
-    protected function getCountryList()
+    protected function getCountryList(): array
     {
         return [
             'RU' => 'россия',
@@ -172,10 +172,10 @@ class Normalizer
 
     /**
      * Возвращает аббревиатуру региона
-     * 
+     *
      * @return array
      */
-    protected function getRegionAbbrList()
+    protected function getRegionAbbrList(): array
     {
         return [
             'автономный округ',
@@ -190,7 +190,7 @@ class Normalizer
         ];
     }
 
-    protected function getSubregionAbbrList()
+    protected function getSubregionAbbrList(): array
     {
         return [
             'район',
@@ -201,13 +201,12 @@ class Normalizer
 
     /**
      * Возвращает список кодов регионов
-     * 
-     * @param string $region
+     *
      * @param string $countryCode
-     * 
+     *
      * @return array
      */
-    protected function getRegionCodeList($countryCode)
+    protected function getRegionCodeList(string $countryCode): array
     {
         $file = __DIR__ .'/../../../../data/regions_'. $countryCode .'.php';
 
@@ -220,10 +219,10 @@ class Normalizer
 
     /**
      * Возвращает аббревиатуру города
-     * 
+     *
      * @return array
      */
-    protected function getCityAbbrList()
+    protected function getCityAbbrList(): array
     {
         return [
             'город',
@@ -233,10 +232,10 @@ class Normalizer
 
     /**
      * Возвращает аббревиатуру нас. пункта
-     * 
+     *
      * @return array
      */
-    protected function getVillageAbbrList()
+    protected function getVillageAbbrList(): array
     {
         return [
             'посёлок городского типа',
@@ -250,8 +249,8 @@ class Normalizer
             'посёлок',
             'п',
             'станция',
-            'ст', 
-            'аул', 
+            'ст',
+            'аул',
             'станица',
             'ст-ца',
             'снт',
@@ -279,13 +278,13 @@ class Normalizer
 
     /**
      * Возвращает список городов аналогов
-     * 
+     *
      * @return array
      */
-    protected function getCityAnalogs()
+    protected function getCityAnalogs(): array
     {
         return [];
-        
+
         return [
             // город
             'Москва' => [
@@ -295,7 +294,7 @@ class Normalizer
                 'тверь_969'  => ['москва', 'московская'],
                 // 'московский' => ['москва', 'московская'],
             ],
-        
+
             'Санкт-петербург' => [
                 'колпино'      => ['ленинградская'],
                 'красное cело' => ['ленинградская'],

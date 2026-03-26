@@ -4,9 +4,11 @@ namespace Ipol\DPD;
 use \Ipol\DPD\Utils;
 use \Ipol\DPD\DB\Order\Model;
 use \Ipol\DPD\API\User\User as API;
+use \Ipol\DPD\API\User\UserInterface;
 use \Ipol\DPD\Config\ConfigInterface;
 use \Ipol\DPD\Currency\ConverterInterface;
 use \Ipol\DPD\DB\Connection as DB;
+use \Ipol\DPD\DB\ConnectionInterface;
 
 /**
  * Класс для работы со внешним заказом DPD
@@ -32,22 +34,22 @@ class Order
 	 * ​Запрошены паспортные данные получателя
 	 */
 	const STATUS_OFFER_WAITING = 'OfferWaiting';
-	
+
 	/**
 	 * ​Отмена заявки
 	 */
 	const STATUS_OFFER_CANCEL = 'OfferCancelled';
-	
+
 	/**
 	 * Заказ создан в DPD
 	 */
 	const STATUS_OK              = 'OK';
-	
+
 	/**
 	 * Заказ требует ручной обработки
 	 */
 	const STATUS_PENDING = 'OrderPending';
-	
+
 	/**
 	 * ​​Заказ ожидает дату приема
 	 */
@@ -79,7 +81,7 @@ class Order
 	const STATUS_NOT_DONE = 'NotDone';
 
 	/**
-	 * Заказ принят у отпровителя
+	 * Заказ принят у отправителя
 	 */
 	const STATUS_DEPARTURE = 'OnTerminalPickup';
 
@@ -104,18 +106,18 @@ class Order
 	const STATUS_ARRIVE_PICKUP    = 'OnTerminalDeliveryPickup';
 
 	/**
-	 * ​Заказ готов к передаче курьеру для доставки
+	 * ​Заказ готов к передаче курьеру для доставки
 	 */
 	const STATUS_ARRIVE           = 'OnTerminalDelivery';
 	const STATUS_ARRIVE_COURIER   = 'OnTerminalDelivery';
-	
+
 	/**
 	 * ​Заказ следует по маршруту до терминала возврата
 	 */
 	const STATUS_TRANSIT_RETURN = 'OnRoadReturn';
 
 	/**
-	 * ​Заказ на возврат готов к передаче  курьеру для доставки
+	 * ​Заказ на возврат готов к передаче  курьеру для доставки
 	 */
 	const STATUS_ARRIVE_COURIER_RETURN  = 'OnTerminalDeliveryReturn';
 
@@ -128,7 +130,7 @@ class Order
 	 * Таможенное оформление в стране отправления
 	 */
 	const STATUS_CUSTOMS_CLEARANCE = 'CustomClearance';
-	
+
 	/**
 	 * ​Закончено таможенное оформление в стране отправления
 	 */
@@ -143,7 +145,7 @@ class Order
 	 * Посылка выведена на доставку
 	 */
 	const STATUS_COURIER          = 'Delivering';
-	
+
 	/**
 	 * Посылка выведена на доставку
 	 */
@@ -160,10 +162,10 @@ class Order
 	const STATUS_LOST             = 'Lost';
 
 	/**
-	 * с посылкой возникла проблемная ситуация 
+	 * с посылкой возникла проблемная ситуация
 	 */
 	const STATUS_PROBLEM          = 'Problem';
-	
+
 	/**
 	 * ​Отказ от заказа в момент доставки
 	 */
@@ -200,7 +202,7 @@ class Order
 	const STATUS_NOT_CLAIMED = 'OrderWorkCompleted_3302';
 
 	/**
-	 * Оплата у получатела налом
+	 * Оплата у получателя налом
 	 */
 	const PAYMENT_TYPE_OUP = 'ОУП';
 
@@ -212,26 +214,26 @@ class Order
 	/**
 	 * @var \Ipol\DPD\DB\Order\Model
 	 */
-	protected $model;
+	protected Model $model;
 
 	/**
-	 * @var \Ipol\DPD\API\User\UserInterface
+	 * @var \Ipol\DPD\API\User\UserInterface|null
 	 */
-	protected $api;
+	protected ?UserInterface $api = null;
 
 	/**
-	 * @var \Ipol\DPD\Currency\ConverterInterface
+	 * @var \Ipol\DPD\Currency\ConverterInterface|null
 	 */
-	protected $currencyConverter;
+	protected ?ConverterInterface $currencyConverter = null;
 
 	/**
-	 * @var string
+	 * @var string|null
 	 */
-	protected $sourceName;
+	protected ?string $sourceName = null;
 
 	/**
 	 * Конструктор класса
-	 * 
+	 *
 	 * @param \Ipol\DPD\DB\Order\Model $model одна запись из таблицы
 	 */
 	public function __construct(Model $model)
@@ -242,20 +244,27 @@ class Order
 	/**
 	 * @return \Ipol\DPD\Config\ConfigInterface
 	 */
-	public function getConfig()
+	public function getConfig(): ConfigInterface
 	{
 		return $this->model->getTable()->getConfig();
 	}
 
-	public function getDB()
+	/**
+	 * @return \Ipol\DPD\DB\ConnectionInterface
+	 */
+	public function getDB(): ConnectionInterface
 	{
 		return $this->model->getTable()->getConnection();
 	}
 
 	/**
 	 * Устанавливает конвертер валюты
+	 *
+	 * @param \Ipol\DPD\Currency\ConverterInterface $converter
+	 *
+	 * @return static
 	 */
-	public function setCurrencyConverter(ConverterInterface $converter)
+	public function setCurrencyConverter(ConverterInterface $converter): static
 	{
 		$this->currencyConverter = $converter;
 
@@ -264,21 +273,23 @@ class Order
 
 	/**
 	 * Возвращает конвертер валюты
+	 *
+	 * @return \Ipol\DPD\Currency\ConverterInterface|null
 	 */
-	public function getCurrencyConverter()
+	public function getCurrencyConverter(): ?ConverterInterface
 	{
 		return $this->currencyConverter;
 	}
 
 	/**
 	 * Возвращает инстанс API
-	 * 
-	 * Если оплата идет наложенным платежем будет возвращен аккаунт привязанный к валюте заказа, 
-	 * при условии что он указан. 
-	 * 
-	 * @return \Ipol\DPD\User\UserInterface
+	 *
+	 * Если оплата идет наложенным платежем будет возвращен аккаунт привязанный к валюте заказа,
+	 * при условии что он указан.
+	 *
+	 * @return \Ipol\DPD\API\User\UserInterface
 	 */
-	public function getApi()
+	public function getApi(): UserInterface
 	{
 		if ($this->api) {
 			return $this->api;
@@ -287,18 +298,17 @@ class Order
 		$location = $this->model->getShipment()->getReceiver();
 		if (API::isActiveAccount($this->getConfig(), $location['COUNTRY_CODE'])) {
 			return $this->api = API::getInstanceByConfig($this->getConfig(), $location['COUNTRY_CODE']);
-		}	
+		}
 
 		return $this->api = API::getInstanceByConfig($this->getConfig());
-
 	}
 
 	/**
 	 * Создает заказ в системе DPD
-	 * 
+	 *
 	 * @return \Ipol\DPD\Result
 	 */
-	public function create()
+	public function create(): Result
 	{
 		$result = new Result();
 
@@ -313,7 +323,7 @@ class Order
 			$shipment = $this->model->getShipment(true);
 			if ($shipment->getSelfDelivery()) {
 				$terminal = $this->getDB()->getTable('terminal')->getByCode($this->model->receiverTerminalCode);
-				
+
 				if (!$terminal) {
 					throw new \Exception('Терминал назначения не найден');
 				}
@@ -362,8 +372,6 @@ class Order
 							'VALUE' => 1
 						) : null,
 					))
-					
-					
 				),
 			);
 
@@ -374,7 +382,7 @@ class Order
 			}
 
 			$ret = $this->getApi()->getService('order')->createOrder($parms);
-			
+
 			if (!in_array($ret['STATUS'], array(static::STATUS_OK, static::STATUS_PENDING))) {
 				$error = 'DPD: '. nl2br(isset($ret['ERROR_MESSAGE']) ? $ret['ERROR_MESSAGE'] : 'unknown error');
 				throw new \Exception($error);
@@ -386,7 +394,7 @@ class Order
 			if (!$this->model->save()) {
 				throw new \Exception('Не удалось сохранить результат');
 			}
-			
+
 			$result->setData([
 				'ORDER_NUM'    => $this->model->orderNum,
 				'ORDER_STATUS' => $this->model->orderStatus,
@@ -406,16 +414,16 @@ class Order
 
 	/**
 	 * Отменяет заказ в DPD
-	 * 
+	 *
 	 * @return \Ipol\DPD\Result
 	 */
-	public function cancel()
+	public function cancel(): Result
 	{
 		$result = new Result();
 
 		try {
 			$ret = $this->getApi()->getService('order')->cancelOrder($this->model->orderId, $this->model->orderNum, $this->model->pickupDate);
-			
+
 			if (!$ret) {
 				throw new \Exception('Не удалось отменить DPD заказ');
 			}
@@ -442,10 +450,10 @@ class Order
 
 	/**
 	 * Проверяет статус заказа
-	 * 
+	 *
 	 * @return \Ipol\DPD\Result
 	 */
-	public function checkStatus()
+	public function checkStatus(): Result
 	{
 		$result = new Result();
 
@@ -474,15 +482,19 @@ class Order
 			$result->addError($error);
 		}
 
-		return $result; 
+		return $result;
 	}
 
 	/**
 	 * Запрашивает файл с наклейками DPD
-	 * 
+	 *
+	 * @param int    $count
+	 * @param string $fileFormat
+	 * @param string $pageSize
+	 *
 	 * @return \Ipol\DPD\Result
 	 */
-	public function getLabelFile($count = 1, $fileFormat = 'PDF', $pageSize = 'A5')
+	public function getLabelFile(int $count = 1, string $fileFormat = 'PDF', string $pageSize = 'A5'): Result
 	{
 		$result = new Result();
 		try {
@@ -491,7 +503,7 @@ class Order
 			}
 
 			$ret = $this->getApi()->getService('label-print')->createLabelFile($this->model->orderNum, $count, $fileFormat, $pageSize);
-			
+
 			if (!is_array($ret) || !isset($ret['FILE'])) {
 				throw new \Exception('Не удалось получить файл');
 			} elseif (isset($ret['ORDER'])) {
@@ -510,10 +522,10 @@ class Order
 
 	/**
 	 * Получает файл накладной
-	 * 
-	 * @return \Ipol\DPD\Result;
+	 *
+	 * @return \Ipol\DPD\Result
 	 */
-	public function getInvoiceFile()
+	public function getInvoiceFile(): Result
 	{
 		$result = new Result();
 
@@ -523,7 +535,7 @@ class Order
 			}
 
 			$ret = $this->getApi()->getService('order')->getInvoiceFile($this->model->orderNum);
-			
+
 			if (!is_array($ret) || !isset($ret['FILE'])) {
 				throw new \Exception('Не удалось получить файл');
 			}
@@ -538,13 +550,13 @@ class Order
 
 		return $result;
 	}
-	
+
 	/**
 	 * Возвращает название источника
 	 *
-	 * @return string
+	 * @return string|null
 	 */
-	public function getSourceName()
+	public function getSourceName(): ?string
 	{
 		return $this->sourceName ?: $this->getConfig()->get('SOURCE_NAME', null);
 	}
@@ -553,10 +565,10 @@ class Order
 	 * Устанавливает название источника
 	 *
 	 * @param string $value
-	 * 
-	 * @return self
+	 *
+	 * @return static
 	 */
-	public function setSourceName($value)
+	public function setSourceName(string $value): static
 	{
 		$this->sourceName = $value;
 
@@ -565,14 +577,14 @@ class Order
 
 	/**
 	 * Вспомогательный метод для сохранения файла
-	 * 
-	 * @param  $fieldToSave
-	 * @param  $fileName
-	 * @param  $fileContent
-	 * 
+	 *
+	 * @param  string $fieldToSave
+	 * @param  string $fileName
+	 * @param  string $fileContent
+	 *
 	 * @return \Ipol\DPD\Result
 	 */
-	protected function saveFile($fieldToSave, $fileName, $fileContent)
+	protected function saveFile(string $fieldToSave, string $fileName, string $fileContent): Result
 	{
 		$result = new Result();
 
@@ -582,7 +594,7 @@ class Order
 			}
 
 			$ret = file_put_contents($dirName . $fileName , $fileContent);
-			
+
 			if ($ret === false) {
 				throw new \Exception('Не удалось записать файл');
 				return $result;
@@ -595,22 +607,22 @@ class Order
 			}
 
 			$result->setData(['file' => $this->model->{$fieldToSave}]);
-			
+
 		} catch (\Exception $e) {
 			$result->addError(new Error($e->getMessage()));
 		}
-		
+
 		return $result;
 	}
 
 	/**
 	 * Возвращает директорию для сохранения файлов
-	 * 
-	 * @param  boolean $absolute
-	 * 
-	 * @return string
+	 *
+	 * @param  bool $absolute
+	 *
+	 * @return string|false
 	 */
-	protected function getSaveDir($absolute = false)
+	protected function getSaveDir(bool $absolute = false): string|false
 	{
 		if (!$this->model->id) {
 			return false;
@@ -619,7 +631,7 @@ class Order
 		$dirName    = rtrim($this->getConfig()->get('UPLOAD_DIR'), '/') .'/'. $this->model->id .'/';
 		$dirNameAbs = $dirName;
 
-		if (!empty($_SERVER['DOCUMENT_ROOT']) 
+		if (!empty($_SERVER['DOCUMENT_ROOT'])
 			&& strpos($dirName, $_SERVER['DOCUMENT_ROOT']) === 0
 		) {
 			$dirName = substr($dirName, strlen($_SERVER['DOCUMENT_ROOT']));
@@ -639,10 +651,10 @@ class Order
 
 	/**
 	 * Возвращает описание адреса отправителя
-	 * 
+	 *
 	 * @return array
 	 */
-	protected function getSenderInfo()
+	protected function getSenderInfo(): array
 	{
 		$location = $this->model->getShipment()->getSender();
 
@@ -677,10 +689,10 @@ class Order
 
 	/**
 	 * Возвращает описание адреса получателя
-	 * 
+	 *
 	 * @return array
 	 */
-	protected function getReceiverInfo()
+	protected function getReceiverInfo(): array
 	{
 		$location = $this->model->getShipment()->getReceiver();
 
@@ -718,10 +730,10 @@ class Order
 
 	/**
 	 * Возвращает список доп услуг
-	 * 
+	 *
 	 * @return array
 	 */
-	protected function getExtraServices()
+	protected function getExtraServices(): array
 	{
 		$ret = array();
 
@@ -775,7 +787,7 @@ class Order
 
 		if ($this->model->chst != '') {
 			$ret['CHST'] = array(
-				'esCode' => 'ЧСТ', 
+				'esCode' => 'ЧСТ',
 				'param' => array(
 					array(
 						'name'  => 'delivery_amount',
@@ -800,10 +812,10 @@ class Order
 
 	/**
 	 * Возвращает список вложений для ФЗ 54
-	 * 
+	 *
 	 * @return array
 	 */
-	protected function getUnits()
+	protected function getUnits(): array
 	{
 		$currencyFrom = $this->model->currency;
 		$currencyTo   = $this->getApi()->getClientCurrency();
@@ -851,10 +863,10 @@ class Order
 
 	/**
 	 * Проверяет идет ли доставка в Россию
-	 * 
-	 * @return boolean
+	 *
+	 * @return bool
 	 */
-	protected function isToRussia()
+	protected function isToRussia(): bool
 	{
 		$location = $this->model->getShipment()->getReceiver();
 
@@ -864,7 +876,10 @@ class Order
 		;
 	}
 
-	protected function isToBelorussia()
+	/**
+	 * @return bool
+	 */
+	protected function isToBelorussia(): bool
 	{
 		$location = $this->model->getShipment()->getReceiver();
 

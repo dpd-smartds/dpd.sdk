@@ -2,6 +2,7 @@
 namespace Ipol\DPD\API\Service;
 
 use \Ipol\DPD\API\User\UserInterface;
+use \Ipol\DPD\API\Client\ClientInterface;
 use \Ipol\DPD\API\Client\Factory as ClientFactory;
 
 /**
@@ -9,19 +10,19 @@ use \Ipol\DPD\API\Client\Factory as ClientFactory;
  */
 class Geography implements ServiceInterface
 {
-	protected $wdsl = 'https://ws.dpd.ru/services/geography2?wsdl';
+	protected string $wdsl = 'https://ws.dpd.ru/services/geography2?wsdl';
 
-	protected $clientOld;
+	protected ClientInterface $client;
 
 	/**
      * Конструктор класса
-     * 
-     * @param \Ipol\DPD\API\User\UserInterface
+     *
+     * @param \Ipol\DPD\API\User\UserInterface $user
      */
 	public function __construct(UserInterface $user)
 	{
 		// По не известным причинам данный сервис в тестовом режиме
-		// выдает soap ошибку. В боевом - этой ошибки нет. 
+		// выдает soap ошибку. В боевом - этой ошибки нет.
 		// Поэтому для этого сервиса мы отключаем тестовый режим всегда
 		// $user = new User($user->getClientNumber(), $user->getSecretKey(), false);
 
@@ -30,12 +31,12 @@ class Geography implements ServiceInterface
 
 	/**
 	 * Возвращает список городов с возможностью доставки наложенным платежом
-	 * 
+	 *
 	 * @param string $countryCode код страны
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getCitiesCashPay($countryCode = 'RU')
+	public function getCitiesCashPay(string $countryCode = 'RU'): array
 	{
 		return $this->client->invoke('getCitiesCashPay', array(
 			'countryCode' => $countryCode
@@ -43,18 +44,18 @@ class Geography implements ServiceInterface
 	}
 
 	/**
-	 * Возвращает список пунктов приема/выдачи посылок, имеющих ограничения по габаритам и весу, 
+	 * Возвращает список пунктов приема/выдачи посылок, имеющих ограничения по габаритам и весу,
 	 * с указанием режима работы пункта и доступностью выполнения самопривоза/самовывоза.
 	 * При работе с  методом  необходимо проводить получение информации по списку подразделений ежедневно.
-	 * 
-	 * @param string $countryCode код страны
-	 * @param string $regionCode  код региона
-	 * @param string $cityCode    код города
-	 * @param string $cityName    название города
-	 * 
+	 *
+	 * @param string      $countryCode код страны
+	 * @param string|null $regionCode  код региона
+	 * @param string|null $cityCode    код города
+	 * @param string|null $cityName    название города
+	 *
 	 * @return array
 	 */
-	public function getParcelShops($countryCode = 'RU', $regionCode = false, $cityCode = false, $cityName = false)
+	public function getParcelShops(string $countryCode = 'RU', ?string $regionCode = null, ?string $cityCode = null, ?string $cityName = null): array
 	{
 		$ret = $this->client->invoke('getParcelShops', array_filter(array(
 			'countryCode' => $countryCode,
@@ -75,7 +76,7 @@ class Geography implements ServiceInterface
 	 *
 	 * @return array
 	 */
-	public function getTerminalsSelfDelivery2()
+	public function getTerminalsSelfDelivery2(): array
 	{
 		$ret = $this->client->invoke('getTerminalsSelfDelivery2', array(), false);
 
@@ -91,13 +92,13 @@ class Geography implements ServiceInterface
 	 *
 	 * @param array $terminalCodes
 	 * @param array $serviceCode
-	 * 
+	 *
 	 * @return array
 	 */
-	public function getStoragePeriod(array $terminalCodes = array(), array $serviceCode = array())
+	public function getStoragePeriod(array $terminalCodes = array(), array $serviceCode = array()): array
 	{
 		return $this->client->invoke('getStoragePeriod', array_filter(array(
-			'terminalCоdes' => implode(',', $terminalCоdes),
+			'terminalCodes' => implode(',', $terminalCodes),
 			'serviceCode'   => implode(',', $serviceCode)
 		)));
 	}
