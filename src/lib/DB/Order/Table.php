@@ -104,6 +104,8 @@ class Table extends AbstractTable
 			'POD'                    => null,
 			'PRD'                    => 'N',
 			'TRM'                    => 'N',
+			'AVD'                    => 'N',
+			'SDTC'                   => 'N',
 			'CHST'                   => null,
 			'GOODS_RETURN_AMOUNT'    => null,
 			'DELIVERY_AMOUNT'        => null,
