@@ -785,6 +785,18 @@ class Order
 			$ret['NPP'] = array('esCode' => 'НПП', 'param' => array('name' => 'sum_npp', 'value' => $this->model->sumNpp));
 		}
 
+		if ($this->model->kgt == 'Y') {
+			$ret['KGT'] = array('esCode' => 'КГТ', 'param' => array());
+		}
+
+		if ($this->model->avd == 'Y') {
+			$ret['AVD'] = array('esCode' => 'АВД', 'param' => array());
+		}
+
+		if ($this->model->sdtc == 'Y') {
+			$ret['SDTC'] = array('esCode' => 'СДТЦ', 'param' => array());
+		}
+
 		if ($this->model->chst != '') {
 			$ret['CHST'] = array(
 				'esCode' => 'ЧСТ',
